@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>平衡管线助手 · 可交互原型</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'background': '#16181d',
+          'surface': '#212430',
+          'surface-dim': '#0f1115',
+          'surface-low': '#1a1c22',
+          'surface-high': '#272a36',
+          'surface-highest': '#2e313d',
+          'on-surface': '#e6e8ec',
+          'on-surface-variant': '#9aa0ab',
+          'outline': '#3a3e4a',
+          'outline-variant': '#2a2e38',
+          'primary': '#2f6bff',
+          'primary-container': '#2f6bff',
+          'on-primary': '#ffffff',
+          'tertiary': '#35c759',
+          'warning': '#ff9f0a',
+          'error': '#ff453a',
+          'secondary': '#9aa0ab',
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+        },
+        fontSize: {
+          'display-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+          'headline-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+          'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+          'body-base': ['14px', { lineHeight: '22px' }],
+          'body-sm': ['12px', { lineHeight: '18px' }],
+          'label-caps': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+          'stat-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        },
+        spacing: {
+          'unit': '4px', 'xs': '4px', 'sm': '8px', 'md': '12px', 'lg': '16px', 'xl': '24px', 'gutter': '12px', 'margin': '24px',
+        },
+        borderRadius: { 'DEFAULT': '6px', 'md': '8px', 'lg': '8px', 'xl': '12px' },
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body class="min-h-screen bg-background text-on-surface font-sans">
+  <div id="app"></div>
+  <!-- 背景光晕 -->
+  <div class="fixed inset-0 pointer-events-none z-[-1] opacity-[0.12]">
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary rounded-full filter blur-[128px]"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-tertiary/30 rounded-full filter blur-[160px]"></div>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
