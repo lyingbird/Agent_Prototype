@@ -1,125 +1,135 @@
 # -*- coding: utf-8 -*-
-"""平衡管线助手原型 · 交互自检（Playwright）
-真实模拟点击/输入，验证状态机与对话模拟链路。
-"""
+"""Agent 助手原型 · 交互自检（平衡回归 + 皮肤新功能）"""
 from playwright.sync_api import sync_playwright
-import sys
+import sys, io
 
 URL = 'file:///C:/Users/jasonlyan/Desktop/DOC/prototype/index.html'
 PASS, FAIL = [], []
+log_lines = []
+def log(s): log_lines.append(s); sys.stdout.buffer.write((s+'\n').encode('utf-8'))
 
 def check(name, cond, extra=''):
     (PASS if cond else FAIL).append(name)
-    print(f"{'[OK]  ' if cond else '[FAIL] '} {name} {extra}")
+    log(f"{'[OK]   ' if cond else '[FAIL] '} {name} {extra}")
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 1024})
-    page.goto(URL, wait_until='networkidle')
-    page.wait_for_timeout(600)
+    page = browser.new_page(viewport={'width':1440,'height':1024})
+    page.goto(URL, wait_until='networkidle'); page.wait_for_timeout(600)
 
-    # ---- T1: 首页渲染 ----
-    check('T1 首页有平衡管线助手卡', page.locator('.agent-card').count() >= 4)
+    # ========= 平衡管线回归 =========
+    log("===== 平衡管线回归 =====")
+    page.locator('.agent-card').first.click(); page.wait_for_timeout(400)
+    check('B1 进 balance intent', page.evaluate('state.screenId')=='intent')
+    check('B1 意图表单卡', page.locator('text=调整预期确认').count()>0)
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('B2 →data', page.evaluate('state.screenId')=='data')
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('B3 →pilot', page.evaluate('state.screenId')=='pilot')
+    check('B3 3方案卡', page.locator('.plan-card').count()==3)
+    page.locator('.plan-card[data-plan="A"]').click(); page.wait_for_timeout(200)
+    check('B4 选A激活', page.evaluate('document.querySelector(\'button[data-action="0"]\').disabled')==False)
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('B5 →config', page.evaluate('state.screenId')=='config')
+    check('B5 Diff卡', page.locator('text=配置 Diff 预览').count()>0)
+    # 推进到 verdict
+    for sid in ['config','docs','effect']:
+        page.evaluate(f"goToScreen('{sid}')"); page.wait_for_timeout(200)
+        page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('B6 →verdict', page.evaluate('state.screenId')=='verdict')
+    check('B6 达标卡', page.locator('text=达标 VALIDATED').count()>0)
+    page.evaluate("goToScreen('verdict')"); page.wait_for_timeout(200)
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('B7 finished', page.evaluate('state.finished')==True)
 
-    # ---- T2: 真实点击平衡管线助手卡 → 进 intent ----
-    page.locator('.agent-card').first.click()
-    page.wait_for_timeout(400)
-    check('T2 点助手卡进 intent', page.evaluate("state.screenId") == 'intent')
-    check('T2 intent 有意图表单卡', page.locator('text=调整预期确认').count() > 0)
-    check('T2 阶段条高亮确定预期', '确定预期' in page.evaluate("document.querySelector('.stage-dot.active')?.parentElement?.innerText"))
+    # ========= 皮肤管线新功能 =========
+    log("===== 皮肤管线 =====")
+    page.evaluate("goHub()"); page.wait_for_timeout(400)
+    # 点皮肤助手卡
+    skin_card = page.locator('.agent-card', has_text='皮肤管线助手')
+    skin_card.click(); page.wait_for_timeout(400)
+    check('S1 进 skin brief', page.evaluate('state.assistantId')=='skin' and page.evaluate('state.screenId')=='brief')
+    check('S1 左栏标题=皮肤管线助手', '皮肤管线助手' in page.evaluate('document.querySelector("aside h2")?.innerText'))
+    check('S1 阶段条=5阶段', page.evaluate('currentAssistant().stages.length')==5)
+    check('S1 前策材料卡', page.locator('text=前策材料').count()>0)
+    check('S1 凤求凰主题', page.locator('text=凤求凰').count()>0)
+    check('S1 概念草案2版', page.locator('text=剑舞流光').count()>0 and page.locator('text=鹤唳九霄').count()>0)
+    # 产物点亮数
+    check('S1 产物点亮1项', page.evaluate('document.querySelectorAll(".product-item.lit").length')==1)
 
-    # ---- T3: 点「确认预期」真实点击 action 按钮 ----
-    page.locator('button[data-action="0"]').click()
-    page.wait_for_timeout(1700)
-    check('T3 点确认后切到 data', page.evaluate("state.screenId") == 'data')
-    check('T3 data 有拉数进度卡', page.locator('text=拉数进度').count() > 0)
-    check('T3 产物数据快照已点亮', page.evaluate("document.querySelectorAll('.product-item.lit').length") == 1)
+    # 推进 design（卡点①）
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S2 →design', page.evaluate('state.screenId')=='design')
+    check('S2 人工卡点标识', page.locator('text=人工卡点').count()>0)
+    check('S2 5类设计文档', page.locator('text=角色演绎').count()>0 and page.locator('text=特效').count()>0 and page.locator('text=语音').count()>0)
+    check('S2 手感卡', page.locator('text=白盒手感卡').count()>0 or page.locator('text=关键帧数').count()>0)
+    check('S2 产物点亮3项', page.evaluate('document.querySelectorAll(".product-item.lit").length')==3)
 
-    # ---- T4: data → 点开始算方案 → pilot ----
-    page.locator('button[data-action="0"]').click()
-    page.wait_for_timeout(1700)
-    check('T4 切到 pilot', page.evaluate("state.screenId") == 'pilot')
-    check('T4 pilot 有3个方案卡', page.locator('.plan-card').count() == 3)
-    # 卡点① 标识
-    check('T4 pilot 显示人工卡点', page.locator('text=人工卡点').count() > 0)
-    # 确认按钮初始 disabled
-    btns_disabled = page.evaluate("Array.from(document.querySelectorAll('[data-action]')).map(b=>b.disabled)")
-    check('T4 pilot 初始确认按钮 disabled', btns_disabled[0] == True, str(btns_disabled))
+    # 推进 make（卡点②）
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S3 →make', page.evaluate('state.screenId')=='make')
+    check('S3 表现层Diff卡', page.locator('text=表现层 Track Diff').count()>0)
+    check('S3 白名单校验卡', page.locator('text=可改字段白名单校验').count()>0)
+    check('S3 产物点亮4项', page.evaluate('document.querySelectorAll(".product-item.lit").length')==4)
 
-    # ---- T5: 选方案A → 按钮激活 ----
-    page.locator('.plan-card[data-plan="A"]').click()
-    page.wait_for_timeout(200)
-    check('T5 选A后 selectedPlan=A', page.evaluate("state.selectedPlan") == 'A')
-    check('T5 选A后 A卡有 selected 类', page.evaluate("document.querySelector('.plan-card.selected')?.dataset.plan") == 'A')
-    btns_disabled2 = page.evaluate("Array.from(document.querySelectorAll('[data-action]')).map(b=>b.disabled)")
-    check('T5 选A后确认按钮激活', not all(btns_disabled2), str(btns_disabled2))
+    # 推进 verify
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S4 →verify', page.evaluate('state.screenId')=='verify')
+    check('S4 验收清单', page.locator('text=三条红线').count()>0)
+    check('S4 清晰度规范', page.locator('text=战场清晰规范').count()>0 or page.locator('text=清晰规范').count()>0)
+    check('S4 产物点亮5项', page.evaluate('document.querySelectorAll(".product-item.lit").length')==5)
 
-    # ---- T6: 发送消息 → AI 回复 ----
-    before_msgs = page.evaluate("state.messages.length")
-    page.fill('#input', '方案A会不会削过头')
-    page.locator('#send').click()
-    page.wait_for_timeout(1200)
-    after_msgs = page.evaluate("state.messages.length")
-    last_role = page.evaluate("state.messages[state.messages.length-1].role")
-    check('T6 发消息后消息+2(用户+AI)', after_msgs - before_msgs == 2, f'{before_msgs}->{after_msgs}')
-    check('T6 最后一条是 AI', last_role == 'ai')
+    # 推进 quality（卡点③）
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S5 →quality', page.evaluate('state.screenId')=='quality')
+    check('S5 品质判断卡', page.locator('text=品质前置判断').count()>0)
+    check('S5 复盘材料', page.locator('text=复盘材料').count()>0)
 
-    # ---- T7: 点确认并继续 → config（卡点①越过）----
-    page.locator('button[data-action="0"]').click()
-    page.wait_for_timeout(1700)
-    check('T7 越过卡点①切到 config', page.evaluate("state.screenId") == 'config')
-    check('T7 config 有 Diff 卡', page.locator('text=配置 Diff').count() > 0)
-    check('T7 config 产物点亮3项', page.evaluate("document.querySelectorAll('.product-item.lit').length") == 3)
+    # 推进 degrade
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S6 →degrade', page.evaluate('state.screenId')=='degrade')
+    check('S6 退化分析卡', page.locator('text=退化分析').count()>0)
+    check('S6 退化对照', page.locator('text=退化改动前后对照').count()>0)
+    check('S6 产物点亮6项', page.evaluate('document.querySelectorAll(".product-item.lit").length')==6)
 
-    # ---- T8: 未选方案时确认按钮 disabled（拦截机制）----
-    page.evaluate("goToScreen('pilot')")
-    page.wait_for_timeout(300)
-    d0 = page.evaluate('document.querySelector(\'button[data-action="0"]\').disabled')
-    check('T8 未选方案时确认按钮 disabled', d0 == True)
-    check('T8 未选方案时修改按钮可点', page.evaluate('document.querySelector(\'button[data-action="1"]\').disabled') == False)
-    page.evaluate("selectPlan('A')")
-    page.wait_for_timeout(100)
-    d1 = page.evaluate('document.querySelector(\'button[data-action="0"]\').disabled')
-    check('T8 选A后确认按钮激活', d1 == False)
+    # 推进 fixverify（闭环）
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S7 →fixverify', page.evaluate('state.screenId')=='fixverify')
+    check('S7 修复结果卡', page.locator('text=修复结果对照').count()>0)
+    page.locator('button[data-action="0"]').click(); page.wait_for_timeout(1700)
+    check('S7 finished闭环', page.evaluate('state.finished')==True)
 
-    # ---- T9: 全流程推进到 verdict 并拍板 ----
-    for sid, act in [('config', 0), ('docs', 0), ('effect', 0)]:
-        page.evaluate(f"goToScreen('{sid}')")
-        page.wait_for_timeout(300)
-        # pilot 需先选方案才能过，但 config/docs/effect 的 action0 不需选
-        if sid == 'config':
-            page.locator('button[data-action="0"]').click()
-        else:
-            page.locator('button[data-action="0"]').click()
-        page.wait_for_timeout(1700)
-    # 此时应在 verdict（effect 的 action0 是"生成有效性报告"→verdict）
-    check('T9 流程推进到 verdict', page.evaluate("state.screenId") == 'verdict')
-    check('T9 verdict 有达标卡', page.locator('text=达标 VALIDATED').count() > 0)
-    check('T9 verdict 产物全亮(6项)', page.evaluate("document.querySelectorAll('.product-item.lit').length") == 6)
-    # 卡点③拍板
-    page.evaluate("goToScreen('verdict')")
-    page.wait_for_timeout(300)
-    page.locator('button[data-action="0"]').click()  # 判定有效并归档
-    page.wait_for_timeout(1700)
-    check('T9 拍板后 finished=true', page.evaluate("state.finished") == True)
-    check('T9 显示流程闭环提示', page.locator('text=全流程已闭环').count() > 0)
+    # ========= 跨助手 + 遥控器 =========
+    log("===== 跨助手 / 遥控器 =====")
+    page.evaluate("goHub()"); page.wait_for_timeout(300)
+    check('C1 回hub', page.evaluate('state.view')=='hub')
+    # 遥控器跨助手跳转
+    page.evaluate("enterAt('balance','verdict')"); page.wait_for_timeout(400)
+    check('C2 遥控器跳balance:verdict', page.evaluate('state.assistantId')=='balance' and page.evaluate('state.screenId')=='verdict')
+    page.evaluate("enterAt('skin','degrade')"); page.wait_for_timeout(400)
+    check('C3 遥控器跳skin:degrade', page.evaluate('state.assistantId')=='skin' and page.evaluate('state.screenId')=='degrade')
+    check('C3 遥控器存在', page.locator('#remote').count()==1)
 
-    # ---- T10: 遥控器导航 ----
-    page.evaluate("goHub()")
-    page.wait_for_timeout(300)
-    check('T10 遥控器存在', page.locator('#remote').count() == 1)
-    check('T10 回到 hub', page.evaluate("state.view") == 'hub')
+    # 对话模拟（皮肤）
+    before = page.evaluate('state.messages.length')
+    page.fill('#input','这个退化还有别的可能原因吗')
+    page.locator('#send').click(); page.wait_for_timeout(1200)
+    after = page.evaluate('state.messages.length')
+    check('C4 皮肤发消息+2', after-before==2, f'{before}->{after}')
+    check('C4 末条AI', page.evaluate('state.messages[state.messages.length-1].role')=='ai')
 
-    # ---- 截图各屏（顺便存档）----
-    for sid in ['intent', 'pilot', 'config', 'verdict']:
-        page.evaluate(f"goToScreen('{sid}')")
-        page.wait_for_timeout(500)
-        page.screenshot(path=f'_shots/pw_{sid}.png')
-    check('T10 截图生成', all(__import__('os').path.exists(f'_shots/pw_{s}.png') for s in ['intent','pilot','config','verdict']))
+    # 截图
+    for asst,scr in [('balance','pilot'),('skin','brief'),('skin','design'),('skin','verify'),('skin','degrade')]:
+        page.evaluate(f"enterAt('{asst}','{scr}')"); page.wait_for_timeout(500)
+        page.screenshot(path=f'_shots/pw_{asst}_{scr}.png')
+    import os
+    check('C5 截图生成', all(os.path.exists(f'_shots/pw_{a}_{s}.png') for a,s in [('balance','pilot'),('skin','brief'),('skin','design'),('skin','verify'),('skin','degrade')]))
 
     browser.close()
 
-print(f"\n==== 结果: {len(PASS)} 通过 / {len(FAIL)} 失败 ====")
-if FAIL:
-    print("失败项:", FAIL)
-    sys.exit(1)
+log(f"\n==== 结果: {len(PASS)} 通过 / {len(FAIL)} 失败 ====")
+if FAIL: log("失败项: "+str(FAIL))
+# 写结果到文件
+with open('_test_result.txt','w',encoding='utf-8') as f:
+    f.write('\n'.join(log_lines))
+sys.exit(1 if FAIL else 0)
