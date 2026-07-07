@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>平衡管线助手 · 交互流程</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#16181d;color:#e6e8ec;font-family:'Inter','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+  .topbar{position:sticky;top:0;z-index:10;height:60px;background:#272a36;border-bottom:1px solid #3a3e4a;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+  .topbar .left{display:flex;align-items:center;gap:14px}
+  .topbar .logo{width:32px;height:32px;border-radius:8px;background:#2f6bff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+  .topbar h1{font-size:18px;font-weight:600;margin:0}
+  .topbar a{color:#9aa0ab;font-size:14px;text-decoration:none;display:flex;align-items:center;gap:4px}
+  .wrap{padding:24px;display:flex;justify-content:center}
+  svg{display:block}
+  text{font-family:'Inter','Microsoft YaHei',sans-serif}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="left"><div class="logo">L1</div><h1>平衡管线助手 · 交互流程</h1></div>
+  <a href="index.html#balance"><span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>返回原型</a>
+</div>
+<div class="wrap">
+<svg width="1500" height="1380" viewBox="0 0 1500 1380">
+
+  <defs>
+    <marker id="ah" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#2f6bff"/></marker>
+    <marker id="ahd" markerWidth="11" markerHeight="11" refX="9" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#5a5e6a"/></marker>
+  </defs>
+
+  <!-- 图例 -->
+  <g transform="translate(40,20)" font-size="13">
+    <rect width="16" height="16" rx="3" fill="#212430" stroke="#3a3e4a" stroke-width="1.5"/><text x="22" y="13" fill="#c0c4cc">步骤</text>
+    <g transform="translate(80,0)"><rect width="16" height="16" rx="3" fill="#212430" stroke="#9b6dff" stroke-width="2"/><text x="22" y="13" fill="#c0c4cc">单点工具步骤</text></g>
+    <g transform="translate(210,0)"><rect width="16" height="16" rx="3" fill="#d4a01715" stroke="#d4a017" stroke-width="1.5"/><text x="22" y="13" fill="#c0c4cc">产物</text></g>
+    <g transform="translate(290,0)"><text x="0" y="13" fill="#ff9f0a" font-weight="700">人</text><text x="16" y="13" fill="#c0c4cc">人工参与</text></g>
+    <g transform="translate(380,0)"><rect width="16" height="10" rx="2" fill="none" stroke="#d4a017" stroke-width="1.5" stroke-dasharray="3 2"/><text x="22" y="13" fill="#c0c4cc">任务工作空间</text></g>
+    <g transform="translate(510,0)"><line x1="0" y1="8" x2="36" y2="8" stroke="#2f6bff" stroke-width="3"/><text x="44" y="13" fill="#c0c4cc">跳转</text></g>
+    <g transform="translate(600,0)"><line x1="0" y1="8" x2="36" y2="8" stroke="#5a5e6a" stroke-width="2" stroke-dasharray="4 3"/><text x="44" y="13" fill="#c0c4cc">产物落入</text></g>
+  </g>
+
+  <!-- ===== 助手首页 ===== -->
+  <g transform="translate(40,70)">
+    <rect width="200" height="56" rx="10" fill="#212430" stroke="#3a3e4a" stroke-width="1.5"/>
+    <text x="100" y="34" text-anchor="middle" fill="#e6e8ec" font-size="16" font-weight="600">助手首页</text>
+  </g>
+
+  <!-- ===== 任务1：完整平衡调整（工作空间大框） ===== -->
+  <g transform="translate(290,70)">
+    <rect width="1170" height="470" rx="14" fill="#d4a01708" stroke="#d4a017" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="20" y="28" fill="#d4a017" font-size="15" font-weight="700">★ 任务工作空间 · 完整平衡调整（小乔1技能）</text>
+
+    <!-- 5 步横排 -->
+    <!-- ① 意图确认 -->
+    <g transform="translate(20,50)">
+      <rect width="220" height="180" rx="10" fill="#212430" stroke="#3a3e4a" stroke-width="1.5"/>
+      <text x="110" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">① 意图确认</text>
+      <text x="12" y="58" fill="#7a808b" font-size="12">入：自然语言意图</text>
+      <text x="12" y="78" fill="#7a808b" font-size="12">出：意图对象</text>
+      <line x1="12" y1="94" x2="208" y2="94" stroke="#2a2e38"/>
+      <text x="12" y="116" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="136" fill="#c0c4cc" font-size="12">· 确认调整对象</text>
+      <text x="12" y="156" fill="#c0c4cc" font-size="12">· 确认预期指标</text>
+      <text x="12" y="176" fill="#c0c4cc" font-size="12">· 确认约束</text>
+    </g>
+    <!-- ② 数据拉取 -->
+    <g transform="translate(260,50)">
+      <rect width="220" height="180" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="110" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">② 数据拉取</text>
+      <text x="12" y="58" fill="#7a808b" font-size="12">入：对象/时间/段位</text>
+      <text x="12" y="78" fill="#7a808b" font-size="12">出：数据快照</text>
+      <line x1="12" y1="94" x2="208" y2="94" stroke="#2a2e38"/>
+      <text x="12" y="116" fill="#9aa0ab" font-size="12">AI 自动执行</text>
+      <text x="12" y="136" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="156" fill="#c0c4cc" font-size="12">· 看快照对不对</text>
+      <text x="12" y="176" fill="#c0c4cc" font-size="12">· 可换范围重拉</text>
+    </g>
+    <!-- ③ 方案配置 -->
+    <g transform="translate(500,50)">
+      <rect width="220" height="180" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="110" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">③ 方案配置</text>
+      <text x="12" y="58" fill="#7a808b" font-size="12">入：方案md+数据快照</text>
+      <text x="12" y="78" fill="#7a808b" font-size="12">出：配置Diff</text>
+      <line x1="12" y1="94" x2="208" y2="94" stroke="#2a2e38"/>
+      <text x="12" y="116" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="136" fill="#c0c4cc" font-size="12">· 上传/引用方案</text>
+      <text x="12" y="156" fill="#c0c4cc" font-size="12">· 确认配置范围</text>
+      <text x="12" y="176" fill="#c0c4cc" font-size="12">· 验收Diff并提交</text>
+    </g>
+    <!-- ④ 建单文书 -->
+    <g transform="translate(740,50)">
+      <rect width="220" height="180" rx="10" fill="#212430" stroke="#3a3e4a" stroke-width="1.5"/>
+      <text x="110" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">④ 建单文书</text>
+      <text x="12" y="58" fill="#7a808b" font-size="12">入：敲定方案+上线时间</text>
+      <text x="12" y="78" fill="#7a808b" font-size="12">出：TAPD单/公告/协作</text>
+      <line x1="12" y1="94" x2="208" y2="94" stroke="#2a2e38"/>
+      <text x="12" y="116" fill="#9aa0ab" font-size="12">AI 自动执行</text>
+      <text x="12" y="136" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="156" fill="#c0c4cc" font-size="12">· 核对单据内容</text>
+      <text x="12" y="176" fill="#c0c4cc" font-size="12">· 确认后发出</text>
+    </g>
+    <!-- ⑤ 效果判断 -->
+    <g transform="translate(980,50)">
+      <rect width="170" height="180" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="85" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">⑤ 效果判断</text>
+      <text x="12" y="58" fill="#7a808b" font-size="12">入：方案预期+数据</text>
+      <text x="12" y="78" fill="#7a808b" font-size="12">出：效果判断报告</text>
+      <line x1="12" y1="94" x2="158" y2="94" stroke="#2a2e38"/>
+      <text x="12" y="116" fill="#9aa0ab" font-size="12">AI 自动比对</text>
+      <text x="12" y="136" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="156" fill="#c0c4cc" font-size="12">· 看比对结果</text>
+      <text x="12" y="176" fill="#c0c4cc" font-size="12">· 拍板有效性</text>
+    </g>
+
+    <!-- 主流程连线（在5步之间，不穿越其他） -->
+    <path d="M 240 140 L 260 140" fill="none" stroke="#2f6bff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <path d="M 480 140 L 500 140" fill="none" stroke="#2f6bff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <path d="M 720 140 L 740 140" fill="none" stroke="#2f6bff" stroke-width="2.5" marker-end="url(#ah)"/>
+    <path d="M 960 140 L 980 140" fill="none" stroke="#2f6bff" stroke-width="2.5" marker-end="url(#ah)"/>
+
+    <!-- 产物行 -->
+    <text x="20" y="270" fill="#d4a017" font-size="14" font-weight="700">工作空间产物：</text>
+    <g transform="translate(20,290)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">意图对象</text></g>
+    <g transform="translate(260,290)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">数据快照</text></g>
+    <g transform="translate(500,290)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">调整方案+配置Diff</text></g>
+    <g transform="translate(740,290)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">建单材料</text></g>
+    <g transform="translate(980,290)"><rect width="170" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="85" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">效果判断报告</text></g>
+
+    <!-- 步骤→产物 虚线 -->
+    <path d="M 110 230 L 110 290" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <path d="M 350 230 L 350 290" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <path d="M 590 230 L 590 290" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <path d="M 830 230 L 830 290" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <path d="M 1055 230 L 1055 290" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+
+    <text x="20" y="370" fill="#9aa0ab" font-size="12">产物互相可读：方案配置读意图对象+数据快照；效果判断读方案预期+上线数据</text>
+    <text x="20" y="392" fill="#d4a017" font-size="12" font-weight="600">★ 单点重跑读这里已有上下文，不重头再来</text>
+  </g>
+
+  <!-- ===== 3 个单点工具任务（各自带工作空间大框） ===== -->
+
+  <!-- 单点·数据拉取任务 -->
+  <g transform="translate(40,620)">
+    <rect width="470" height="280" rx="14" fill="#d4a01708" stroke="#d4a017" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="16" y="26" fill="#d4a017" font-size="14" font-weight="700">★ 工作空间 · 数据拉取任务</text>
+    <g transform="translate(16,46)">
+      <rect width="200" height="150" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="100" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">数据拉取</text>
+      <text x="12" y="56" fill="#7a808b" font-size="12">入：对象/时间/段位</text>
+      <text x="12" y="76" fill="#7a808b" font-size="12">出：数据快照</text>
+      <line x1="12" y1="92" x2="188" y2="92" stroke="#2a2e38"/>
+      <text x="12" y="114" fill="#9aa0ab" font-size="12">AI 自动执行</text>
+      <text x="12" y="134" fill="#ff9f0a" font-size="12" font-weight="600">人参与：看快照对不对</text>
+    </g>
+    <!-- 产物 -->
+    <g transform="translate(240,80)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">数据快照</text></g>
+    <path d="M 216 120 L 240 102" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <text x="16" y="232" fill="#9aa0ab" font-size="12">单点调：拉完即止，可继续进方案配置</text>
+    <text x="16" y="254" fill="#9aa0ab" font-size="12">产物落工作空间，方案配置可读</text>
+  </g>
+
+  <!-- 单点·方案配置任务 -->
+  <g transform="translate(530,620)">
+    <rect width="470" height="280" rx="14" fill="#d4a01708" stroke="#d4a017" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="16" y="26" fill="#d4a017" font-size="14" font-weight="700">★ 工作空间 · 方案配置任务</text>
+    <g transform="translate(16,46)">
+      <rect width="200" height="150" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="100" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">方案配置</text>
+      <text x="12" y="56" fill="#7a808b" font-size="12">入：方案md+数据快照</text>
+      <text x="12" y="76" fill="#7a808b" font-size="12">出：配置Diff</text>
+      <line x1="12" y1="92" x2="188" y2="92" stroke="#2a2e38"/>
+      <text x="12" y="114" fill="#ff9f0a" font-size="12" font-weight="600">人参与：</text>
+      <text x="12" y="134" fill="#c0c4cc" font-size="12">上传方案·确认配置·验收提交</text>
+    </g>
+    <g transform="translate(240,80)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">调整方案+配置Diff</text></g>
+    <path d="M 216 120 L 240 102" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <text x="16" y="232" fill="#9aa0ab" font-size="12">单点调：上传方案md直接配</text>
+    <text x="16" y="254" fill="#9aa0ab" font-size="12">读已有数据快照，不重头拉数</text>
+  </g>
+
+  <!-- 单点·效果判断任务 -->
+  <g transform="translate(1020,620)">
+    <rect width="440" height="280" rx="14" fill="#d4a01708" stroke="#d4a017" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="16" y="26" fill="#d4a017" font-size="14" font-weight="700">★ 工作空间 · 效果判断任务</text>
+    <g transform="translate(16,46)">
+      <rect width="190" height="150" rx="10" fill="#212430" stroke="#9b6dff" stroke-width="2"/>
+      <text x="95" y="28" text-anchor="middle" fill="#e6e8ec" font-size="15" font-weight="700">效果判断</text>
+      <text x="12" y="56" fill="#7a808b" font-size="12">入：方案预期+数据</text>
+      <text x="12" y="76" fill="#7a808b" font-size="12">出：效果判断报告</text>
+      <line x1="12" y1="92" x2="178" y2="92" stroke="#2a2e38"/>
+      <text x="12" y="114" fill="#9aa0ab" font-size="12">AI 自动比对</text>
+      <text x="12" y="134" fill="#ff9f0a" font-size="12" font-weight="600">人参与：拍板有效性</text>
+    </g>
+    <g transform="translate(230,80)"><rect width="180" height="44" rx="8" fill="#d4a01712" stroke="#d4a017" stroke-width="1.5"/><text x="90" y="28" text-anchor="middle" fill="#e6e8ec" font-size="13">效果判断报告</text></g>
+    <path d="M 206 120 L 230 102" fill="none" stroke="#5a5e6a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahd)"/>
+    <text x="16" y="232" fill="#9aa0ab" font-size="12">单点调：上线后看效果</text>
+    <text x="16" y="254" fill="#9aa0ab" font-size="12">读工作空间方案预期比对</text>
+  </g>
+
+  <!-- ===== 连线（不穿越其他框） ===== -->
+  <!-- 助手首页 → 完整调整任务框（直接进任务） -->
+  <path d="M 240 98 L 290 98" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#ah)"/>
+  <text x="248" y="90" fill="#2f6bff" font-size="13" font-weight="600">新建调整</text>
+
+  <!-- 助手首页 → 3 单点任务（从助手首页底部出，向下分3路，绕开任务框） -->
+  <!-- 助手首页底部出发点 (140, 126) → 先向下到 y=600 水平通道 → 分3路 -->
+  <path d="M 140 126 L 140 590 L 275 590 L 275 620" fill="none" stroke="#2f6bff" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="150" y="560" fill="#9b6dff" font-size="13">单点调·数据拉取</text>
+
+  <path d="M 140 126 L 140 590 L 765 590 L 765 620" fill="none" stroke="#2f6bff" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="430" y="582" fill="#9b6dff" font-size="13">单点调·方案配置</text>
+
+  <path d="M 140 126 L 140 590 L 1240 590 L 1240 620" fill="none" stroke="#2f6bff" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="900" y="582" fill="#9b6dff" font-size="13">单点调·效果判断</text>
+
+</svg>
+</div>
+</body>
+</html>

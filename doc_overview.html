@@ -1,0 +1,167 @@
+<h1>AI-平衡管线助手 · 设计文档</h1>
+
+<div class="doc-intro">
+  <p class="lead">平衡侧大量人力花在上下游沟通、细节配置、数据收集与整合分析上。本助手把流程固定、依赖前置经验的环节交给 AI，策划聚焦判断与拍板。</p>
+  <div class="legend-card">
+    <div class="legend-title">图例说明</div>
+    <div class="legend-row"><span class="ai-dot"></span><span class="ai-label">蓝色</span> · 可交给 AI 完成的机械步骤</div>
+    <div class="legend-row"><span class="human-dot"></span><span class="human-label">默认色</span> · 需人工把控的环节</div>
+  </div>
+</div>
+
+<h2>当前痛点 · 调整英雄的流程</h2>
+
+<div class="flow-steps">
+  <div class="step human">
+    <div class="step-num">1</div>
+    <div class="step-body"><div class="step-name">确定调整预期</div><div class="step-note">策划拍板调整方向与目标</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">2</div>
+      <div class="step-body"><div class="step-name">方案准备</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>收集数据：mdax、PVP3.0</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>数据整合</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>方案计算：包含分等级、分属性等细节经验（数据组已有模型）</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">3</div>
+    <div class="step-body"><div class="step-name">方案确认</div><div class="step-note">人工审核</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">4</div>
+      <div class="step-body"><div class="step-name">确定上线时间和上线版本</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>TAPD 模板建单 & 填写调整内容</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>公告撰写</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>同步协作部门（运营 / 百星团 / 大神团）、填写各类相关表格、信息同步</div>
+      <div class="sub-step muted">*海外涉及本地化相关流程</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">5</div>
+      <div class="step-body"><div class="step-name">方案配置 & 自测</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>战斗数值配置（age / buff 表 / 英雄表等）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>文本描述配置（巨多细节：富文本、伤害结构等）</div>
+      <div class="sub-step muted">*海外还涉及参数化、格式简化等配置</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">6</div>
+      <div class="step-body"><div class="step-name">体验服上线后 · 方案结果验证</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>收集数据（PVP3.0、mdax）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>数据整合</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>相关计算</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">7</div>
+      <div class="step-body"><div class="step-name">其他验证手段 & 渠道的信息收集汇总</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>舆情</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>百星团 & 大神团</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>AI（包含 SL 和 RL）</div>
+      <div class="sub-step muted">*海外涉及本地化同步、特殊格式</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">8</div>
+    <div class="step-body"><div class="step-name">信息同步各渠道</div><div class="step-note">研发群内部等，人工判断</div></div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">9</div>
+    <div class="step-body"><div class="step-name">方案有效性判断</div><div class="step-note">纯人工，但可加入 AI 前置判断</div></div>
+  </div>
+</div>
+
+<h2>现状与机会点</h2>
+
+<div class="point-cards">
+  <div class="point-card">
+    <div class="point-tag tag-blue">高价值</div>
+    <p>当前平衡组大量人力放在上述流程的第 <b>2、4、5、6、7、8</b> 步。平衡组期望解放人力，以 cover 更多有价值的工作内容（需专业组评估）。</p>
+  </div>
+  <div class="point-card">
+    <div class="point-tag tag-green">可落地</div>
+    <p>整体流程是固定工作流，流程高度标准化、有标准的输入和输出，适合使用 Agent 完成。</p>
+  </div>
+</div>
+
+<h2>期望目标</h2>
+
+<p>把流程固定、依赖大量前置经验与知识的，上述多个环节交给 AI，策划负责：</p>
+<div class="goal-list">
+  <div class="goal-item"><span class="goal-icon">🎯</span><div><b>调整前</b>：确定调整预期，整体调整方案把控和配置效果验收。</div></div>
+  <div class="goal-item"><span class="goal-icon">🏁</span><div><b>调整后</b>：方案有效性判断。</div></div>
+</div>
+
+<h2>理想化的使用流程</h2>
+
+<ol class="ideal-flow">
+  <li><b>方案确定</b>：策划定明确的调整内容和预期，AI 生成方案。
+    <ul>
+      <li>例如，策划希望通过调整小乔 1 技能伤害，降低 1% 的胜率；</li>
+      <li>输入信息后，AI 直接给出一个或多个调整方案和范围，人工敲定。</li>
+    </ul>
+  </li>
+  <li><b>确定上线时间和上线版本</b>：AI 与策划确认方案、上线时间等信息后，据此完成以下内容，人验收各项结果。
+    <ul>
+      <li><span class="ai-text">TAPD 模板建单 & 填写调整内容</span></li>
+      <li><span class="ai-text">公告撰写</span></li>
+      <li><span class="ai-text">同步协作部门（运营 / 百星团 / 大神团）、填写各类相关表格、信息同步</span></li>
+    </ul>
+  </li>
+  <li><b>方案配置 & 自测</b>：AI 根据调整方案，在指定分支工程完成配置与自测，策划验收后提交。
+    <ul>
+      <li><span class="ai-text">战斗数值配置（age / buff 表 / 英雄表等）</span></li>
+      <li><span class="ai-text">文本描述配置（巨多细节：富文本、伤害结构等）</span></li>
+      <li>策划手动提交并进行合并操作（提交仍由人工进行）。</li>
+    </ul>
+  </li>
+  <li><b>体验服上线后 · 方案结果验证</b>：均由 AI 完成，策划分析信息。
+    <ul>
+      <li><span class="ai-text">收集数据（PVP3.0、mdax）</span></li>
+      <li><span class="ai-text">数据整合</span></li>
+      <li><span class="ai-text">相关计算</span></li>
+    </ul>
+  </li>
+  <li><b>其他验证手段 & 渠道的信息收集汇总</b>：当前已有舆情工具，需补充其他渠道信息收集 + 整体汇总，策划分析信息。</li>
+  <li><b>信息同步各渠道</b>（研发群内部等）：此处仍由人工判断。</li>
+  <li><b>方案有效性判断</b>：AI 根据第 4、5 步的信息做前置判断，最终效果由平衡侧专业判断确定。</li>
+</ol>
+
+<h2>适用范围与边界</h2>
+
+<h3>首批目标范围</h3>
+<div class="scope-list">
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>常规的英雄战斗数值平衡调整（技能伤害、冷却、属性等），有标准输入输出</div>
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>已有数据模型（数据组）可支撑的方案计算</div>
+</div>
+
+<h3>第一期暂不适用（仍以人工为主）</h3>
+<div class="scope-list">
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>涉及新机制、重做级别的大改</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>需要跨部门复杂决策、无法量化预期的调整</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>海外本地化特殊流程中需人工把控的部分</div>
+</div>

@@ -1,0 +1,151 @@
+<h1>AI-皮肤管线助手 · 设计文档</h1>
+
+<div class="doc-intro">
+  <p class="lead">皮肤管线是一条很长、且中长期持续维护的流水线：从前期启动、前策、概念论证，到设计评审、制作、验收，再到上线后的退化 BUG 处理。皮肤的核心特征是逻辑骨架不动、只换表现层——策划的价值集中在创意与质量把控，但大量人力被中长期维护和纯体力类工作吃掉。本助手把机械环节交给 AI，策划聚焦创意与品质拍板。</p>
+  <div class="legend-card">
+    <div class="legend-title">图例说明</div>
+    <div class="legend-row"><span class="ai-dot"></span><span class="ai-label">蓝色</span> · 可交给 AI 完成的机械步骤</div>
+    <div class="legend-row"><span class="human-dot"></span><span class="human-label">默认色</span> · 需人工把控的环节</div>
+  </div>
+</div>
+
+<h2>当前痛点 · 皮肤走完管线的流程</h2>
+
+<div class="flow-steps">
+  <div class="step human">
+    <div class="step-num">1</div>
+    <div class="step-body"><div class="step-name">前期启动</div><div class="step-note">确定皮肤主题、IP、世界观、风格气质方向，输出启动策划材料</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">2</div>
+      <div class="step-body"><div class="step-name">前策（第一轮）</div><div class="step-note">对齐核心概念、体验设计、场景</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step human"><span class="human-dot"></span>核心概念设计（人为主）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>近似风格 / 竞品 / 场景铺量参考</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>展示动画 / 2D 分镜草案</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">3</div>
+    <div class="step-body"><div class="step-name">概念论证</div><div class="step-note">确定核心概念，白盒验证用方案 / 手感卡</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">4</div>
+      <div class="step-body"><div class="step-name">设计评审</div><div class="step-note">定稿概念，产出对齐用范围内容</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>按设计规范模板生成各类设计文档（角色演绎、动作、特效、语音、UI 等）</div>
+      <div class="sub-step human"><span class="human-dot"></span>设计目标、核心创意、品质对齐（人拍板）</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">5</div>
+      <div class="step-body"><div class="step-name">制作阶段</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>按皮肤创作模板 / 复盘模板推进制作类配置</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>表现层配置（特效、动作、语音、UI），逻辑骨架不动只换表现</div>
+      <div class="sub-step human"><span class="human-dot"></span>关键节点质量把控（人）</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">6</div>
+      <div class="step-body"><div class="step-name">验收阶段</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>按验收清单逐条自检（三条红线、特效 / 战场清晰规范、手感打击标准）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>生成验收 / 复盘材料</div>
+      <div class="sub-step human"><span class="human-dot"></span>最终品质与调性判断（人）</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">7</div>
+    <div class="step-body"><div class="step-name">退化 BUG 处理</div><div class="step-note">上线后中长期维护：分析退化原因、定位表现层配置、给出修复方案，走皮肤退化 BUG 闭环</div></div>
+  </div>
+</div>
+
+<h2>现状与机会点</h2>
+
+<div class="point-cards">
+  <div class="point-card">
+    <div class="point-tag tag-blue">高价值</div>
+    <p>皮肤管线的中长期维护、纯体力类工作（素材采集、套模板、表现层配置、规范自检、退化 BUG）占了大量人力，且皮肤产量大、迭代频繁，机械环节的复利很高。</p>
+  </div>
+  <div class="point-card">
+    <div class="point-tag tag-green">可落地</div>
+    <p>皮肤「逻辑骨架不动、只换表现层」的特性天然适合 Agent——可改字段边界清晰；设计规范、创作模板、验收清单相对固定；皮肤 COC、皮肤规范、历史案例有沉淀。<b>创意与调性判断 AI 不主导，只做发散铺量与规范自检，拍板始终在人。</b></p>
+  </div>
+</div>
+
+<h2>期望目标</h2>
+
+<p>把管线中长期维护及纯体力类工作交给 AI，让策划把精力集中在创意和质量把控。策划负责：</p>
+<div class="goal-list">
+  <div class="goal-item"><span class="goal-icon">🎨</span><div><b>创意与调性拍板</b>：皮肤主题、核心概念、品质品味</div></div>
+  <div class="goal-item"><span class="goal-icon">🚦</span><div><b>质量与红线把控</b>：验收表现层、确认没踩三条红线与清晰度规范</div></div>
+  <div class="goal-item"><span class="goal-icon">📍</span><div><b>关键节点决策</b>：概念定稿、设计评审、最终验收</div></div>
+</div>
+
+<h2>理想化的使用流程</h2>
+
+<ol class="ideal-flow">
+  <li><b>前策</b>：策划定主题后说「给这个主题铺一版前策材料」。
+    <ul>
+      <li><span class="ai-text">AI 拉近似风格 / 竞品 / 场景参考铺量，出前策材料</span>（人选方向）</li>
+      <li><span class="ai-text">AI 按模板出概念草案 / 分镜草案供讨论</span>（人改创意）</li>
+    </ul>
+  </li>
+  <li><b>概念论证与设计评审</b>：概念定稿后，策划说「按定稿出设计文档」。
+    <ul>
+      <li><span class="ai-text">AI 按设计规范模板生成角色演绎 / 动作 / 特效 / 语音 / UI 等设计文档</span></li>
+      <li><span class="ai-text">AI 生成白盒验证方案 / 手感卡</span>；设计目标与核心创意由人拍板。</li>
+    </ul>
+  </li>
+  <li><b>制作</b>：策划在编辑器选中皮肤对象说「按设计配表现层」。
+    <ul>
+      <li><span class="ai-text">AI 配置表现层 Track（特效 / 动作 / 语音 / UI），逻辑骨架不动，带写入校验与版本 Diff</span></li>
+      <li><span class="ai-text">AI 用可改字段白名单锁定边界，越界即拦</span>；策划验收后提交（提交仍由人负责）。</li>
+    </ul>
+  </li>
+  <li><b>验收</b>：制作完成后，策划说「按验收清单自检一遍」。
+    <ul>
+      <li><span class="ai-text">AI 逐条比对三条红线、特效 / 战场清晰规范、手感打击标准，列出不达标项</span></li>
+      <li><span class="ai-text">AI 生成验收 / 复盘材料</span>；最终品质与调性由人判断。</li>
+    </ul>
+  </li>
+  <li><b>退化 BUG</b>：上线后发现表现退化，策划说「分析这个退化」。
+    <ul>
+      <li><span class="ai-text">AI 分析退化原因、定位到表现层配置，给出修复方案与改动前后对照</span></li>
+      <li>人验收后提交。</li>
+    </ul>
+  </li>
+</ol>
+
+<h2>适用范围与边界</h2>
+
+<h3>首批目标范围（先收窄、跑通再扩）</h3>
+<div class="scope-list">
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>皮肤前策材料、设计文档、手感卡的模板化生成</div>
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>表现层配置（特效 / 动作 / 语音 / UI），逻辑骨架不动、可改字段边界清晰的皮肤</div>
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>按固定验收清单的规范自检</div>
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>表现层退化 BUG 的定位与修复建议</div>
+</div>
+
+<h3>暂不适用（仍以人工为主，AI 至多做发散或分析）</h3>
+<div class="scope-list">
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>全新玩法机制、需要改动逻辑骨架的皮肤（越过表现层边界）</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>强 IP 强调性的核心创意决策（AI 只铺量、不拍板）</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>元流武器配置、小兵配置等涉及逻辑或平衡的特殊配置（先人工把控，后续按边界评估放开）</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>最终品质与调性的验收终审</div>
+</div>

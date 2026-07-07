@@ -1,0 +1,284 @@
+<div class="cap-intro">
+  <p class="lead">把前文流程中所有蓝色（可交给 AI）步骤，归并成 <b>5 项核心能力</b>。每项只写清三件事：<b>策划要什么、AI 给策划什么、落地后怎么验收</b>。实现细节（接口、字段、处理步骤）是程序的事，不在此文档。验收标准三层：<b>能用 → 好用 → 比人强</b>，通过率 &gt; 人工即验收通过。</p>
+</div>
+
+<h2>能力总表与优先级</h2>
+<p>优先级定义：<b>P0</b> = 端到端主干闭环，缺了整条跑不通；<b>P1</b> = 高省时，铺满机械大头，但非闭环卡点；<b>P2</b> = 已有工具或验证厚度补充。</p>
+
+<table class="cap-table">
+  <thead><tr><th>编号</th><th>能力</th><th>覆盖的蓝色步骤</th><th>优先级</th></tr></thead>
+  <tbody>
+    <tr><td class="cap-id">C1</td><td>数据采集与整合</td><td>方案准备的数据收集/整合、上线后验证的数据收集/整合</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C2</td><td>方案计算</td><td>方案计算（分等级/分属性，调数据组模型）</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C3</td><td>方案配置执行</td><td>战斗数值配置 + 文本描述配置</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C4</td><td>单据与文书自动化</td><td>TAPD 建单填写、公告撰写、协作部门同步填表</td><td><span class="p1">P1</span></td></tr>
+    <tr><td class="cap-id">C5</td><td>有效性前置判断</td><td>结果比对计算、多渠道信息汇总、方案有效性前置判断</td><td><span class="p1">P1</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout-note">
+  <b>说明</b>：原始流程里的「结果验证计算」拆进了 C1（数据采集复用）和 C5（比对判断）；「多渠道信息汇总」并入 C5——舆情、专家反馈、AI 对局结果的唯一去向是喂给有效性判断，不做独立交付物。
+</div>
+
+<h2>C1 · 数据采集与整合 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：策划要拉某个英雄的对局数据时，不用手动去 mdax、PVP3.0 各查一遍再自己对齐合并。告诉 AI 查谁、查什么、什么范围，AI 给一份数据集，调整前备方案、上线后验证两处共用。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>查哪个英雄 / 哪个技能</li>
+        <li>查哪些指标（胜率、Ban、Pick、伤害、承伤、KDA 等，按需勾）</li>
+        <li>时间范围（起止日期 / 版本号）</li>
+        <li>怎么看（按段位 / 分路 / 大区 / 模式切片，可选）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>一张数据表：每行一个「指标 × 切片」，含数值和样本量</li>
+        <li>口径说明：每个指标从哪来、怎么算的</li>
+        <li>数据有问题的地方标出来（缺失、异常、样本不够）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">无。纯机械。但「口径映射表」「异常判定规则」需一线一次性定义。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给标准查询，AI 输出数据表与人工手查一致；无数据时明确标出，不报错不编数；异常值不混进正常值。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次耗时 &lt; 人工的【待定】倍；多指标多切片一次出齐，不用反复查。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">准确率（vs 人工）&gt;【待定】%；异常/缺失标记覆盖率 100%；两源同名指标口径统一率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C2 · 方案计算 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：策划说「小乔 1 技能，胜率降 1%」，AI 给出具体改哪个属性、从 X 到 Y 的候选方案，供策划敲定。AI 用数据组已有模型算，不替代人决策。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>调整意图：改谁、改什么指标、目标变化量、容差</li>
+        <li>约束：哪些参数可改、范围多少</li>
+        <li>（C1 的当前数据集，AI 自动取）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>1~N 个候选方案，每个含：改什么、从X到Y、预期效果、依据</li>
+        <li>方案间差异说明</li>
+        <li>模型算不了的部分明确标「需人工」，不硬编</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>方案敲定由人</b>——AI 出候选，策划选定或微调。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给标准意图，AI 输出候选方案四要素齐全；模型算不了的明确标「需人工」，不编方案。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次出方案耗时 &lt; 人工的【待定】倍；多候选时差异说清，不用人再算一遍对比。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">模型覆盖内方案预期一致率 &gt;【待定】%；未覆盖部分标注率 100%；不硬编率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C3 · 方案配置执行 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：方案敲定后，AI 在指定分支把配置落下去——改哪些表、哪些字段、改成什么，都给改好并自测。AI 只动该动的字段，不该碰的不碰，提交合并仍由人。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>敲定的方案（C2 输出 + 确认）</li>
+        <li>落哪个分支</li>
+        <li>（可改字段白名单、配置规范，AI 自带）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>配置改动清单：哪个文件、哪个字段、从X到Y</li>
+        <li>自测结果：改后实际值是否符合方案</li>
+        <li>越界拦截记录（如果有）</li>
+        <li>不自动提交，等人工验收</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>提交合并由人</b>；文本描述类 <b>需重点验收</b>（细节多、易错）。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给敲定方案，AI 输出改动清单 + 自测结果；越界字段拦住标出、不改；不自动提交。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次配置耗时 &lt; 人工的【待定】倍；改动清单一次给齐，不用人逐个查前后。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">逻辑骨架字段零改动；白名单越界拦截率 100%；数值实际=方案比率 100%；自动提交率 0%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C4 · 单据与文书自动化 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：方案和上线时间定了之后，TAPD 建单、公告撰写、给协作部门填表同步这些固定格式的文书活，AI 套模板批量做，策划确认后发出。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>敲定方案 + 上线时间 / 版本</li>
+        <li>（各类模板：TAPD单、公告、各部门表格，AI 自带）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>建好并回填的 TAPD 单</li>
+        <li>公告草稿</li>
+        <li>各协作部门填好的表格 + 同步消息</li>
+        <li>全部待人工确认后发出</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ 所有对外文书（公告、跨部门同步）<b>发出前由人确认</b>。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给方案+时间，AI 输出单据/公告/表格；缺字段标出待补、不瞎填；不漏任一协作部门。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">全套文书一次出齐，耗时 &lt; 人工的【待定】倍；不用人逐个部门填一遍。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">必填字段填写率 100%；与方案内容一致率 100%；协作部门遗漏率 0%；发出前人工确认保留率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C5 · 有效性前置判断 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：上线后（或体验服）按方案预期算出达标/偏离/待观察的结论，把多渠道反馈汇总，给策划一份前置报告。AI 只做前置，不替人拍板。</div>
+  <div class="cap-support">
+    <div class="cap-support-title">本工具支持（策划可在对话里调，AI 重算不重拉）</div>
+    <div class="cap-support-list">
+      <div class="cap-support-item"><span class="material-symbols-outlined">science</span><div><b>体验服数据</b>：可取体验服对局数据做上线前预判，不止正式服上线后</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">analytics</span><div><b>多指标可取</b>：胜率 / Ban率 / Pick率 / 场均伤害 / 承伤 / KDA，按需勾选，不限于胜率</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">forum</span><div><b>舆情收集</b>：接现成舆情工具，拉正负反馈与热点，与数值一起汇总</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">chat</span><div><b>对话调优</b>：指标口径、比对窗口、渠道权重、判断阈值，都可在对话里改，AI 重算</div></div>
+    </div>
+  </div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>（方案预期 + 容差，AI 自动从工作空间取）</li>
+        <li>验证数据：体验服 或 上线后（可选时段）</li>
+        <li>勾选要比对的指标（默认胜率+Ban+伤害，可改）</li>
+        <li>（多渠道反馈 AI 自动拉）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>比对结论：每个指标达标/偏离/待观察</li>
+        <li>多渠道反馈汇总（正负面、热点）</li>
+        <li>一份前置报告，供人拍板</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>最终有效性由平衡侧拍板</b>，AI 只给量化前置。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给方案+上线后数据，AI 输出比对结论（达标/偏离/待观察）+ 多渠道汇总；渠道冲突时两方都摆出来。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">数据+舆情一次拉齐汇总，耗时 &lt; 人工的【待定】倍；指标/窗口/阈值对话可改、重算不重拉。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">比对结论与人工一致率 &gt;【待定】%；关键反馈遗漏率 0%；拍板保留人工率 100%；体验服/多指标/舆情全支持。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>推进次序</h2>
+<div class="roadmap">
+  <div class="road-step">
+    <div class="road-num">1</div>
+    <div class="road-body"><b>先跑通 P0 主干闭环</b>：C1 数据 → C2 方案计算 → C3 配置执行。串起来 = 一个方案从「拉数据」到「落配置」的端到端最小闭环，先出第一版可用。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">2</div>
+    <div class="road-body"><b>再上 P1 铺省时面</b>：C4 单据文书（省大量重复文书工时）、C5 有效性前置判断（补上线后验证闭环）。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">3</div>
+    <div class="road-body"><b>关键路径依赖</b>：C1 的取数接口、C2 的数据组模型接口，是整条线的前置卡点，需<b>最先与程序对齐</b>。</div>
+  </div>
+</div>
+
+<h2>方案输出格式（策划给到标准模板）</h2>
+<div class="output-fmt">
+  <div class="fmt-item"><span class="fmt-num">1</span><div><b>调整对象</b>：英雄 / 技能 / 属性（例：小乔 1 技能伤害）</div></div>
+  <div class="fmt-item"><span class="fmt-num">2</span><div><b>调整幅度</b>：从 X 改到 Y</div></div>
+  <div class="fmt-item"><span class="fmt-num">3</span><div><b>预期指标</b>：目标效果与容差（例：胜率 -1%，容差 ±0.3%）</div></div>
+  <div class="fmt-item"><span class="fmt-num">4</span><div><b>依据</b>：基于哪些数据与模型计算得出</div></div>
+</div>
+
+<h2>取舍与成本</h2>
+<table class="cap-table">
+  <thead><tr><th>维度</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>生成速度</b></td><td>单个方案生成 + 配置耗时【待定】分钟；批量或复杂结构更慢</td></tr>
+    <tr><td><b>生成质量</b></td><td>一次通过率【待定】%；数值方向类较稳，文本描述类需重点验收</td></tr>
+    <tr><td><b>生成成本</b></td><td>单次【待定】元；高频常规调整走性价比模型，重要版本走高质量模型</td></tr>
+  </tbody>
+</table>
+
+<h2>后续迭代方向</h2>
+<ol>
+  <li><b>经验沉淀</b>：把「调整意图 → 数值方案」的历史映射沉淀为范例，供后续参考；</li>
+  <li><b>模型校准</b>：用上线后实际胜率持续回测校准方案计算模型；</li>
+  <li><b>档位放开</b>：从「AI 出草案、人工敲定」逐步放开到低风险改动的自动化。</li>
+</ol>

@@ -1,0 +1,325 @@
+<div class="cap-intro">
+  <p class="lead">把前文流程中所有蓝色（可交给 AI）步骤，归并成 <b>5 项核心能力</b>，逐项落到程序可实施的粒度：输入、输出、依赖接口、处理步骤、知识依赖、人工卡点、验收标准。凡涉及内部系统接口的具体形态，统一标注 <b>【需程序对齐】</b>，不臆测。</p>
+</div>
+
+<h2>能力总表与优先级</h2>
+<p>优先级定义：<b>P0</b> = 端到端主干闭环，缺了整条跑不通；<b>P1</b> = 高省时，铺满机械大头，但非闭环卡点；<b>P2</b> = 已有工具或验证厚度补充。</p>
+
+<table class="cap-table">
+  <thead><tr><th>编号</th><th>能力</th><th>覆盖的蓝色步骤</th><th>优先级</th></tr></thead>
+  <tbody>
+    <tr><td class="cap-id">C1</td><td>前策材料生成</td><td>近似风格/竞品/场景铺量参考、概念草案/分镜草案</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C2</td><td>设计文档生成</td><td>5 类设计文档（角色演绎/动作/特效/语音/UI）、白盒方案/手感卡</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C3</td><td>表现层配置执行</td><td>表现层 Track 配置（特效/动作/语音/UI）+ 可改字段白名单校验</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C4</td><td>验收自检</td><td>三条红线 / 清晰度规范 / 手感标准逐条比对、验收报告生成</td><td><span class="p1">P1</span></td></tr>
+    <tr><td class="cap-id">C5</td><td>退化修复</td><td>退化原因分析、配置定位、修复方案 + 改动前后对照</td><td><span class="p1">P1</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout-note">
+  <b>边界原则</b>：皮肤的核心特征是逻辑骨架不动、只换表现层。C1-C5 全部围绕表现层展开，不动逻辑骨架字段；创意与调性判断 AI 只做发散铺量与规范自检，拍板始终在人。
+</div>
+
+<h2>C1 · 前策材料生成 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：策划定了主题后，把素材采集、参考铺量、概念草案这些纯体力活交给 AI。AI 从皮肤 COC 与历史案例里拉近似风格 / 竞品 / 场景，套模板出一版前策材料与概念草案，供人选方向。</div>
+  <div class="cap-grid">
+    <div class="cap-col">
+      <h4>输入</h4>
+      <ul>
+        <li>皮肤主题：英雄 + 皮肤名（例：李白·凤求凰）</li>
+        <li>调性方向：风格气质关键词（例：国风仙侠、飘逸剑仙）</li>
+        <li>IP 类型：原创 / 联动（联动需额外约束）</li>
+        <li>铺量范围：参考数量、维度（风格/竞品/场景）</li>
+      </ul>
+    </div>
+    <div class="cap-col">
+      <h4>输出（对齐文档「输出格式」章节）</h4>
+      <ul>
+        <li>前策材料：主题 + 近似风格 / 竞品参考 + 场景</li>
+        <li>概念草案：1~N 版（含主视觉动势 / 配色 / 元素）</li>
+        <li>分镜草案：展示动画 / 2D 分镜</li>
+      </ul>
+    </div>
+  </div>
+  <h4>依赖接口 / 工具（程序需封装成 MCP）</h4>
+  <table class="cap-table">
+    <thead><tr><th>接口</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>皮肤 COC / 素材库</td><td>拉近似风格 / 竞品参考</td><td class="warn-cell">【需程序对齐：库形态 / 检索方式 / 标签字典】</td></tr>
+      <tr><td>历史案例库</td><td>按主题匹配过往皮肤案例</td><td class="warn-cell">【需程序对齐：案例沉淀位置 / 可检索字段】</td></tr>
+      <tr><td>封装为 brief-gen-mcp</td><td>统一给 agent 调</td><td>需新建</td></tr>
+    </tbody>
+  </table>
+  <h4>处理步骤</h4>
+  <ol>
+    <li><span class="ai-text">解析主题 + 调性关键词，映射到 COC 标签</span></li>
+    <li><span class="ai-text">按标签从皮肤 COC / 历史案例库检索近似风格 / 竞品 / 场景</span></li>
+    <li><span class="ai-text">套前策模板生成前策材料（主题 + 参考 + 场景）</span></li>
+    <li><span class="ai-text">基于参考出 1~N 版概念草案（主视觉 / 动势 / 配色 / 元素）</span></li>
+    <li><span class="ai-text">出展示动画 / 2D 分镜草案</span></li>
+  </ol>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">知识依赖</span><span class="meta-val">皮肤 COC 标签体系、前策模板、历史「主题→风格」映射范例库（需一线定义与持续沉淀）</span></div>
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag"><b>方向选定由人</b>——AI 铺量出草案，策划选定方向或要求重铺。创意判断不在 AI。</span></div>
+    <div class="meta-row"><span class="meta-label">验收标准</span><span class="meta-val">参考与主题调性匹配；草案差异明确（不止一版）；分镜可读可讨论；不出现 AI 替人定创意方向。</span></div>
+  </div>
+</div>
+
+<h2>C2 · 设计文档生成 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：概念定稿后，按设计规范模板批量生成 5 类设计文档（角色演绎 / 动作 / 特效 / 语音 / UI）与白盒验证方案、手感卡。文档量大、格式固定，AI 套模板铺量，人拍板核心创意。</div>
+  <div class="cap-grid">
+    <div class="cap-col">
+      <h4>输入</h4>
+      <ul>
+        <li>定稿概念（C1 输出 + 人工确认）</li>
+        <li>设计规范模板：角色演绎 / 动作 / 特效 / 语音 / UI 五类</li>
+        <li>白盒验证规范 / 手感卡模板</li>
+      </ul>
+    </div>
+    <div class="cap-col">
+      <h4>输出</h4>
+      <ul>
+        <li>5 类设计文档（套规范模板）</li>
+        <li>白盒验证方案 + 手感卡（关键帧数、资产清单）</li>
+        <li>设计目标与核心创意<b>留人拍板</b>，AI 只铺文档</li>
+      </ul>
+    </div>
+  </div>
+  <h4>依赖接口 / 工具</h4>
+  <table class="cap-table">
+    <thead><tr><th>接口</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>设计规范模板库</td><td>5 类文档的模板</td><td class="warn-cell">【需程序对齐：模板存放位置 / 字段结构 / 版本管理】</td></tr>
+      <tr><td>白盒 / 手感数据源</td><td>生成验证方案与手感卡</td><td class="warn-cell">【需程序对齐：关键帧 / 资产清单从哪取】</td></tr>
+      <tr><td>封装为 design-gen-mcp</td><td>统一给 agent 调</td><td>需新建</td></tr>
+    </tbody>
+  </table>
+  <h4>处理步骤</h4>
+  <ol>
+    <li><span class="ai-text">读定稿概念，拆出 5 类文档所需字段</span></li>
+    <li><span class="ai-text">逐类套设计规范模板生成文档</span></li>
+    <li><span class="ai-text">按白盒规范生成验证方案 + 手感卡（关键帧、资产清单）</span></li>
+    <li><span class="ai-text">标注设计目标与核心创意为「待人拍板」，不自动填死</span></li>
+  </ol>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">知识依赖</span><span class="meta-val">5 类设计规范模板、白盒验证规范、手感卡模板、历史好案例的 few-shot 范例（需一线提供并维护）</span></div>
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>概念定稿由人</b>（核心人工卡点①）。设计目标与核心创意拍板在人；AI 只铺文档，不做创意判断。</span></div>
+    <div class="meta-row"><span class="meta-label">验收标准</span><span class="meta-val">5 类文档字段完整、格式合规、与定稿概念一致；白盒手感卡可读可用；创意判断项明确标注「待人拍板」。</span></div>
+  </div>
+</div>
+
+<h2>C3 · 表现层配置执行 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：把定稿设计在编辑器指定分支落成表现层配置——只换表现层 Track（特效 / 动作 / 语音 / UI），逻辑骨架字段不动。带可改字段白名单校验、写入校验、版本 Diff，越界即拦，提交由人。</div>
+  <div class="cap-grid">
+    <div class="cap-col">
+      <h4>输入</h4>
+      <ul>
+        <li>定稿设计（C2 输出 + 人工确认）</li>
+        <li>目标分支 / 皮肤对象（编辑器选中）</li>
+        <li>可改字段白名单 + 配置规范</li>
+      </ul>
+    </div>
+    <div class="cap-col">
+      <h4>输出</h4>
+      <ul>
+        <li>表现层 Track 改动 + 改动前后 Diff</li>
+        <li>白名单校验结果（无越界）</li>
+        <li>写入校验 + 版本 Diff 可回溯</li>
+        <li><b>不自动提交</b>——提交 / 合并由人工完成</li>
+      </ul>
+    </div>
+  </div>
+  <h4>依赖接口 / 工具</h4>
+  <table class="cap-table">
+    <thead><tr><th>接口</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>编辑器分支读写</td><td>在指定分支改表现层 Track</td><td class="warn-cell">【需程序对齐：编辑器接入方式 / 分支权限 / 表现层 Track 文件格式】</td></tr>
+      <tr><td>可改字段白名单 + 写入校验</td><td>锁边界、防越界</td><td class="warn-cell">【需程序对齐：白名单存放 / 校验工具复用】</td></tr>
+      <tr><td>版本 Diff</td><td>改动可回溯</td><td class="warn-cell">【需程序对齐：是否复用现有 Diff 工具】</td></tr>
+    </tbody>
+  </table>
+  <h4>处理步骤</h4>
+  <ol>
+    <li><span class="ai-text">读定稿设计，定位表现层 Track 与字段</span></li>
+    <li><span class="ai-text">按可改字段白名单校验，越界即拦</span></li>
+    <li><span class="ai-text">增量改表现层配置（特效 / 动作 / 语音 / UI），逻辑骨架字段不碰</span></li>
+    <li><span class="ai-text">写入校验 + 生成版本 Diff</span></li>
+    <li><span class="ai-text">输出改动清单 + 校验结果，等人工验收提交</span></li>
+  </ol>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">知识依赖</span><span class="meta-val">表现层 Track 配置规范、可改字段白名单、逻辑骨架与表现层的边界定义（需一线定义）</span></div>
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>验收与提交由人</b>（核心人工卡点②）。逻辑骨架字段全程不碰；提交 / 合并人工完成。</span></div>
+    <div class="meta-row"><span class="meta-label">验收标准</span><span class="meta-val">只改表现层 Track，逻辑骨架字段零改动；白名单校验全过、无越界；Diff 完整可回溯；全程不自动提交。</span></div>
+  </div>
+</div>
+
+<h2>C4 · 验收自检 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：制作完成后，按固定验收清单逐条自检——三条红线（涉政 / 涉黄 / 暴力）、特效 / 战场清晰规范、手感打击标准。AI 列出不达标项与改法，生成验收报告；最终品质调性由人判断。</div>
+  <div class="cap-grid">
+    <div class="cap-col">
+      <h4>输入</h4>
+      <ul>
+        <li>制作完成的皮肤表现层配置（C3 输出）</li>
+        <li>验收清单：三条红线 / 清晰度规范 / 手感标准</li>
+        <li>差异化比对对象（与现有皮肤比）</li>
+      </ul>
+    </div>
+    <div class="cap-col">
+      <h4>输出</h4>
+      <ul>
+        <li>逐条自检结果（达标 / 待改进 + 改法）</li>
+        <li>差异化比对结论（跟现有皮肤像不像）</li>
+        <li>验收 / 复盘材料</li>
+      </ul>
+    </div>
+  </div>
+  <h4>依赖接口 / 工具</h4>
+  <table class="cap-table">
+    <thead><tr><th>接口</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>验收清单库</td><td>三类标准的逐条规则</td><td class="warn-cell">【需程序对齐：清单存放 / 规则可结构化】</td></tr>
+      <tr><td>表现层读取 + 渲染验证</td><td>读配置判断是否达标</td><td class="warn-cell">【需程序对齐：能否读改后表现做比对 / 渲染校验】</td></tr>
+      <tr><td>现有皮肤库</td><td>差异化比对</td><td class="warn-cell">【需程序对齐：比对维度 / 检索方式】</td></tr>
+    </tbody>
+  </table>
+  <h4>处理步骤</h4>
+  <ol>
+    <li><span class="ai-text">读 C3 表现层配置，逐条比对三条红线</span></li>
+    <li><span class="ai-text">比对特效 / 战场清晰规范</span></li>
+    <li><span class="ai-text">比对手感打击标准</span></li>
+    <li><span class="ai-text">与现有皮肤做差异化比对</span></li>
+    <li><span class="ai-text">列不达标项 + 改法，生成验收报告</span></li>
+  </ol>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">知识依赖</span><span class="meta-val">三条红线规则、清晰度规范、手感打击标准、差异化硬性评审维度（需一线定义并随反馈校准）</span></div>
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>最终品质与调性由人判断</b>（核心人工卡点③）。AI 只做规范自检，品质终审在人。</span></div>
+    <div class="meta-row"><span class="meta-label">验收标准</span><span class="meta-val">清单逐条比对无遗漏；不达标项有改法；差异化结论明确；不出现「AI 替人下品质终审」。</span></div>
+  </div>
+</div>
+
+<h2>C5 · 退化修复 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：上线后表现退化（特效变糊、动作错位等），AI 对比上线前后版本，分析退化原因、定位到表现层配置、给修复方案与改动前后对照，人验收后提交。</div>
+  <div class="cap-grid">
+    <div class="cap-col">
+      <h4>输入</h4>
+      <ul>
+        <li>退化现象描述（哪个特效 / 动作 / 语音）</li>
+        <li>上线版本 + 当前版本的表现层配置</li>
+        <li>复现条件 / 玩家反馈</li>
+      </ul>
+    </div>
+    <div class="cap-col">
+      <h4>输出</h4>
+      <ul>
+        <li>退化原因 + 定位到的表现层配置</li>
+        <li>修复方案 + 改动前后对照</li>
+        <li>修复模式沉淀（供后续复用）</li>
+      </ul>
+    </div>
+  </div>
+  <h4>依赖接口 / 工具</h4>
+  <table class="cap-table">
+    <thead><tr><th>接口</th><th>用途</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>版本配置对比</td><td>对比上线前后表现层配置</td><td class="warn-cell">【需程序对齐：版本配置可拉取 / 可 Diff】</td></tr>
+      <tr><td>表现层渲染验证</td><td>验证修复后表现</td><td class="warn-cell">【需程序对齐：能否渲染比对】</td></tr>
+      <tr><td>退化修复模式库</td><td>沉淀修复范例供复用</td><td>需新建（随用随沉淀）</td></tr>
+    </tbody>
+  </table>
+  <h4>处理步骤</h4>
+  <ol>
+    <li><span class="ai-text">拉上线版本 + 当前版本的表现层配置</span></li>
+    <li><span class="ai-text">Diff 对比，定位参数变化点</span></li>
+    <li><span class="ai-text">结合退化现象分析原因</span></li>
+    <li><span class="ai-text">给修复方案 + 改动前后对照</span></li>
+    <li><span class="ai-text">应用后复测，沉淀修复模式</span></li>
+  </ol>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">知识依赖</span><span class="meta-val">表现层参数语义、历史退化修复模式库（随用随沉淀）</span></div>
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag"><b>验收与提交由人</b>——AI 给方案，人验收后提交。不自动提交。</span></div>
+    <div class="meta-row"><span class="meta-label">验收标准</span><span class="meta-val">退化原因定位准确；修复后表现恢复至上线版本水平；改动前后对照清晰；修复模式可复用。</span></div>
+  </div>
+</div>
+
+<h2>对 Agent 的横切能力要求</h2>
+<p>除上述按业务分的 5 项能力，agent 本身还需具备四类底层能力，贯穿全流程：</p>
+<div class="cross-grid">
+  <div class="cross-card">
+    <div class="cross-icon">🔌</div>
+    <h3>工具调用 / MCP 封装</h3>
+    <p>皮肤 COC / 素材库、历史案例库、设计规范模板、编辑器分支读写、验收清单库、版本配置对比等，均需程序封装成 agent 可调的接口。<b>接口不通，能力为空谈。</b></p>
+  </div>
+  <div class="cross-card">
+    <div class="cross-icon">🔗</div>
+    <h3>长程任务编排</h3>
+    <p>一个皮肤跨「前策→设计→制作→验收」多步、跨天甚至跨周，上线后还有退化修复。需支持断点续跑、产物落盘可回溯、失败可从产物恢复。</p>
+  </div>
+  <div class="cross-card">
+    <div class="cross-icon">🧠</div>
+    <h3>知识依赖</h3>
+    <p>皮肤 COC 标签体系、5 类设计规范模板、表现层 Track 配置规范、可改字段白名单、三条红线 / 清晰度 / 手感标准、历史好案例 few-shot、退化修复模式库——需与一线共建、随用随沉淀。</p>
+  </div>
+  <div class="cross-card">
+    <div class="cross-icon">✋</div>
+    <h3>人机协作断点</h3>
+    <p>三处强制人工：<span class="human-tag">概念定稿（C2）、配置提交合并（C3）、品质终审（C4）</span>。agent 在这三处必须停下等人，不许自动越过。创意与调性判断 AI 不主导。</p>
+  </div>
+</div>
+
+<h2>推进次序</h2>
+<div class="roadmap">
+  <div class="road-step">
+    <div class="road-num">1</div>
+    <div class="road-body"><b>先跑通 P0 主干闭环</b>：C1 前策 → C2 设计文档 → C3 表现层配置。这三项串起来 = 一个皮肤从「定主题」到「落配置」的端到端最小闭环，先出第一版可用。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">2</div>
+    <div class="road-body"><b>再上 P1 铺省时面</b>：C4 验收自检（省大量逐条查规范工时）、C5 退化修复（补上线后中长期维护闭环）。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">3</div>
+    <div class="road-body"><b>关键路径依赖</b>：C3 的编辑器接入 + 可改字段白名单是整条线的前置卡点，需<b>最先与程序对齐</b>；C1 的 COC / 历史案例库检索次之。建议先各挂 1 个跑通，再扩。</div>
+  </div>
+</div>
+
+<h2>输出格式规格</h2>
+<p>AI 沿管线的每个阶段，产出结构化产物，便于人验收与沉淀：</p>
+<div class="output-fmt">
+  <div class="fmt-item"><span class="fmt-num">1</span><div><b>前策材料</b>：主题 + 近似风格 / 竞品参考 + 场景 + 概念草案</div></div>
+  <div class="fmt-item"><span class="fmt-num">2</span><div><b>设计文档</b>：按角色演绎 / 动作 / 特效 / 语音 / UI 分类，套设计规范模板</div></div>
+  <div class="fmt-item"><span class="fmt-num">3</span><div><b>手感卡 / 白盒方案</b>：关键帧数、资产清单、验证用配置</div></div>
+  <div class="fmt-item"><span class="fmt-num">4</span><div><b>表现层配置</b>：改了哪些表现 Track（改动前后对照）+ 可改字段白名单校验结果</div></div>
+  <div class="fmt-item"><span class="fmt-num">5</span><div><b>验收自检报告</b>：三条红线 / 清晰度规范 / 手感标准逐条比对，列不达标项 + 改法</div></div>
+  <div class="fmt-item"><span class="fmt-num">6</span><div><b>退化修复方案</b>：退化原因、定位配置、修改内容、验证方式</div></div>
+</div>
+
+<h2>验证方法</h2>
+<ol>
+  <li><b>判定标准来源</b>：每类产物事先写清「做对了应长什么样」的必查项——尤其三条红线、特效 / 战场清晰规范、手感打击标准，逐条可比对。</li>
+  <li><b>表现层边界校验</b>：用可改字段白名单确认「只换表现、没动逻辑骨架」，越界即标记。</li>
+  <li><b>自动判定</b>：验收清单逐条比对，全部满足才视为通过；退化修复用改动前后对照 + 实际表现验证。</li>
+  <li><b>最终判断</b>：创意、调性、最终品质由人确认，AI 只做发散、铺量、规范自检。差异化（跟现有皮肤像不像）设为硬性评审维度。</li>
+</ol>
+
+<h2>取舍与成本</h2>
+<p>三个维度需要权衡，具体数值随实测校准（当前留待定）：</p>
+<table class="cap-table">
+  <thead><tr><th>维度</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>生成速度</b></td><td>单阶段产物生成耗时【待定】分钟；前策 / 文档类快，表现层配置、跨资产清单更慢</td></tr>
+    <tr><td><b>生成质量</b></td><td>材料 / 配置的一次通过率【待定】%；表现层配置与规范自检类较稳，创意与调性类需重点人工把控</td></tr>
+    <tr><td><b>生成成本</b></td><td>单次【待定】token / 【待定】元；批量常规皮肤走性价比模型，重点皮肤走高质量模型</td></tr>
+  </tbody>
+</table>
+
+<h2>后续迭代方向</h2>
+<ol>
+  <li><b>经验沉淀</b>：把「主题→表现层配置」的历史映射、好 / 坏案例沉淀成范例，供后续生成参考；退化 BUG 的修复模式复用为参考。</li>
+  <li><b>规范校准</b>：用验收对错反馈持续校准三条红线 / 清晰度规范的检查规则；把好案例喂回前策与设计辅助做 few-shot。</li>
+  <li><b>档位放开</b>：从「AI 出草案、人全审」逐步放开到低风险环节（规范自检、表现层配置、退化定位）的半自动；创意与最终验收始终保留人的最高审核档。</li>
+</ol>

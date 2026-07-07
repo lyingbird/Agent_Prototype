@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>平衡管线助手 · 设计文档</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#16181d; --surface:#212430; --surface2:#272a36; --surface3:#2e313d;
+    --text:#e6e8ec; --text2:#9aa0ab; --text3:#7a808b;
+    --border:#3a3e4a; --border2:#2a2e38;
+    --primary:#2f6bff; --accent:#d4a017; --tool:#9b6dff; --ok:#35c759; --warn:#ff9f0a; --err:#ff453a;
+    --ai:#4d94ff; --ai-bg:rgba(47,107,255,.10);
+  }
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.75}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle}
+  .topbar{position:sticky;top:0;z-index:50;height:60px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+  .topbar .left{display:flex;align-items:center;gap:14px}
+  .topbar .logo{width:32px;height:32px;border-radius:8px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+  .topbar h1{font-size:18px;font-weight:600;margin:0}
+  .topbar nav{display:flex;gap:6px}
+  .topbar nav a{color:var(--text2);font-size:14px;text-decoration:none;padding:8px 14px;border-radius:8px;display:flex;align-items:center;gap:6px;transition:all .15s}
+  .topbar nav a:hover{background:var(--surface3);color:var(--text)}
+  .topbar nav a.active{background:var(--primary);color:#fff}
+  .layout{display:flex;max-width:1380px;margin:0 auto}
+  .sidebar{width:280px;flex-shrink:0;border-right:1px solid var(--border);padding:24px 16px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+  .sidebar h3{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 8px;padding:0 12px;font-weight:700}
+  .sidebar a{display:block;color:var(--text2);text-decoration:none;padding:7px 12px;border-radius:6px;font-size:13.5px;transition:all .12s;border-left:2px solid transparent;line-height:1.4}
+  .sidebar a:hover{background:var(--surface);color:var(--text)}
+  .sidebar a.lvl2{padding-left:24px;font-size:13px;color:var(--text3)}
+  .content{flex:1;padding:40px 56px 80px;max-width:1100px;min-width:0}
+  .doc-switch{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+  .doc-switch button{background:var(--surface);color:var(--text2);border:1px solid var(--border);padding:10px 18px;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:8px}
+  .doc-switch button:hover{background:var(--surface3);color:var(--text)}
+  .doc-switch button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .doc-switch .external{background:transparent;border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .doc-switch .external:hover{background:rgba(212,160,23,.1)}
+  .doc-wrap{display:none}
+  .doc-wrap.active{display:block}
+  .doc-header{padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--border2)}
+  .doc-header .eyebrow{color:var(--primary);font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  .doc-header h1{font-size:30px;font-weight:700;margin:0 0 10px;letter-spacing:-.015em;line-height:1.25}
+  .doc-header .meta{color:var(--text2);font-size:13px;display:flex;gap:18px;flex-wrap:wrap}
+  .doc-header .meta span{display:flex;align-items:center;gap:5px}
+
+  /* ===== 设计文档（overview）专用样式 ===== */
+  .doc-intro{margin-bottom:36px}
+  .doc-intro .lead{font-size:17px;color:var(--text);line-height:1.7;margin:0 0 20px}
+  .legend-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+  .legend-card .legend-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;width:100%;margin-bottom:4px}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2)}
+  .ai-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ai);flex-shrink:0}
+  .human-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0}
+  .ai-label{color:var(--ai);font-weight:600}
+  .human-label{color:var(--text2);font-weight:600}
+
+  .doc h2{font-size:22px;font-weight:700;margin:40px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border2);color:var(--text);scroll-margin-top:76px}
+  .doc h3{font-size:17px;font-weight:600;margin:24px 0 12px;color:var(--text);scroll-margin-top:76px}
+  .doc p{margin:0 0 14px;color:var(--text);font-size:15px}
+
+  /* 流程步骤 */
+  .flow-steps{display:flex;flex-direction:column;gap:10px;margin:20px 0}
+  .step{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+  .step.human{border-left:3px solid var(--text3)}
+  .step-num{width:28px;height:28px;border-radius:50%;background:var(--surface3);color:var(--text);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-body{flex:1}
+  .step-name{font-size:15px;font-weight:600;color:var(--text)}
+  .step-note{font-size:13px;color:var(--text2);margin-top:2px}
+  .step-group{display:flex;flex-direction:column;gap:6px}
+  .sub-steps{padding-left:60px;display:flex;flex-direction:column;gap:6px}
+  .sub-step{font-size:14px;color:var(--text);display:flex;align-items:flex-start;gap:10px;padding:8px 14px;background:var(--ai-bg);border-radius:6px;border-left:2px solid var(--ai)}
+  .sub-step.ai{color:var(--ai)}
+  .sub-step.muted{color:var(--text3);background:transparent;border-left-color:var(--border2);font-size:13px}
+
+  /* 机会点卡片 */
+  .point-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  .point-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+  .point-card p{margin:10px 0 0;font-size:14px;color:var(--text2)}
+  .point-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:4px;margin-bottom:4px}
+  .tag-blue{background:rgba(47,107,255,.15);color:var(--primary)}
+  .tag-green{background:rgba(53,199,89,.15);color:var(--ok)}
+
+  /* 目标 */
+  .goal-list{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+  .goal-item{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:15px}
+  .goal-icon{font-size:22px}
+
+  /* 理想流程 */
+  .ideal-flow{margin:16px 0;padding-left:22px}
+  .ideal-flow li{margin:12px 0;font-size:15px}
+  .ideal-flow ul{margin:8px 0;padding-left:22px}
+  .ideal-flow ul li{font-size:14px;margin:6px 0;color:var(--text2)}
+  .ai-text{color:var(--ai);background:var(--ai-bg);padding:1px 6px;border-radius:3px}
+
+  /* 适用范围 */
+  .scope-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .scope-item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:8px;font-size:14px}
+  .scope-in{background:rgba(53,199,89,.07);border:1px solid rgba(53,199,89,.25);color:var(--text)}
+  .scope-in .material-symbols-outlined{color:var(--ok);font-size:20px}
+  .scope-out{background:rgba(255,69,58,.05);border:1px solid rgba(255,69,58,.2);color:var(--text2)}
+  .scope-out .material-symbols-outlined{color:var(--err);font-size:20px}
+
+  /* ===== 能力需求（capability）markdown 样式 ===== */
+  .doc ul,.doc ol{margin:0 0 16px;padding-left:24px}
+  .doc li{margin:6px 0;font-size:15px;color:var(--text)}
+  .doc strong{color:var(--text);font-weight:600}
+  .doc code{font-family:'JetBrains Mono',monospace;background:var(--surface);color:var(--primary);padding:2px 7px;border-radius:4px;font-size:13px}
+  .doc blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid var(--primary);background:rgba(47,107,255,.07);border-radius:0 8px 8px 0;color:var(--text2);font-size:14px}
+  .doc blockquote p{margin:0;color:var(--text2)}
+  .doc hr{border:none;border-top:1px solid var(--border2);margin:32px 0}
+  .doc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+  .doc th{background:var(--surface2);color:var(--text);font-weight:600;text-align:left;padding:10px 14px;border:1px solid var(--border);white-space:nowrap}
+  .doc td{padding:10px 14px;border:1px solid var(--border);color:var(--text);vertical-align:top}
+  .doc tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+  @media(max-width:900px){.sidebar{display:none}.content{padding:28px 20px}.point-cards{grid-template-columns:1fr}}
+  /* capability */
+  .cap-intro{margin-bottom:32px}.cap-intro .lead{font-size:16px;color:var(--text);line-height:1.7;margin:0}
+  .cap-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+  .cap-table th{background:var(--surface2);color:var(--text);font-weight:600;text-align:left;padding:10px 14px;border:1px solid var(--border);white-space:nowrap}
+  .cap-table td{padding:10px 14px;border:1px solid var(--border);color:var(--text);vertical-align:top}
+  .cap-table tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .cap-id{font-weight:700;color:var(--primary);text-align:center}
+  .p0{display:inline-block;background:rgba(255,69,58,.15);color:var(--err);font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+  .p1{display:inline-block;background:rgba(255,159,10,.15);color:var(--warn);font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+  .warn-cell{color:var(--warn);font-size:13px}
+  .callout-note{margin:18px 0;padding:16px 20px;border-left:3px solid var(--primary);background:rgba(47,107,255,.07);border-radius:0 8px 8px 0;color:var(--text2);font-size:14px;line-height:1.7}
+  .cap-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin:16px 0}
+  .cap-solve{font-size:15px;color:var(--text);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border2);line-height:1.7}
+  .cap-support{margin:0 0 18px;padding:16px 20px;background:rgba(47,107,255,.06);border:1px solid rgba(47,107,255,.2);border-radius:10px}
+  .cap-support-title{font-size:13px;color:var(--primary);font-weight:600;margin-bottom:12px}
+  .cap-support-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cap-support-item{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text);line-height:1.5}
+  .cap-support-item .material-symbols-outlined{color:var(--primary);font-size:20px;flex-shrink:0;margin-top:1px}
+  .cap-support-item b{color:var(--text)}
+  .cap-io{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:14px 0;padding:16px 0;border-top:1px solid var(--border2);border-bottom:1px solid var(--border2)}
+  .cap-io-col h4{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;font-weight:700}
+  .cap-io-label{font-size:13px;color:var(--primary);font-weight:600;margin-bottom:8px}
+  .cap-io-col ul{margin:0;padding-left:18px}.cap-io-col li{font-size:14px;margin:5px 0;color:var(--text);line-height:1.6}
+  .cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:14px 0}
+  .cap-col h4{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:0 0 8px;font-weight:700}
+  .cap-col ul{margin:0;padding-left:18px}.cap-col li{font-size:14px;margin:5px 0;color:var(--text2);line-height:1.6}
+  .cap-card h4{font-size:14px;color:var(--text);font-weight:600;margin:18px 0 8px}
+  .cap-card ol{margin:8px 0;padding-left:22px}.cap-card ol li{font-size:14px;margin:6px 0;color:var(--text2);line-height:1.6}
+  .cap-meta{margin-top:16px;padding-top:16px;border-top:1px solid var(--border2);display:flex;flex-direction:column;gap:10px}
+  .meta-row{display:flex;gap:14px;font-size:14px;line-height:1.6}
+  .meta-label{flex-shrink:0;width:80px;font-weight:600;color:var(--text3);font-size:13px}.meta-val{color:var(--text);flex:1}
+  .human-tag{color:var(--warn);font-weight:500}
+  .cross-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  .cross-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+  .cross-icon{font-size:24px;margin-bottom:8px}
+  .cross-card h3{font-size:15px;margin:0 0 8px;color:var(--text);border:none;padding:0}
+  .cross-card p{font-size:13.5px;color:var(--text2);margin:0;line-height:1.6}
+  .roadmap{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+  .road-step{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;border-left:3px solid var(--primary)}
+  .road-num{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .road-body{font-size:14.5px;color:var(--text);line-height:1.6}
+  .output-fmt{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .fmt-item{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:14.5px}
+  .fmt-num{width:24px;height:24px;border-radius:50%;background:var(--surface3);color:var(--text);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  /* benchmark 块 */
+  .cap-bench{margin-top:16px;padding:16px 18px;background:var(--bg);border:1px dashed var(--border);border-radius:10px}
+  .bench-title{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .bench-title .material-symbols-outlined{font-size:16px}
+  .bench-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .bench-col h5{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin:0 0 6px;font-weight:700}
+  .bench-code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:10px 12px;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin:0}
+  .bench-code b{color:var(--primary);font-weight:600}
+  .bench-code i{color:var(--accent);font-style:normal}
+  .bench-cases{width:100%;border-collapse:collapse;font-size:12px;margin:0}
+  .bench-cases th{background:var(--surface2);color:var(--text3);font-weight:600;text-align:left;padding:6px 8px;border:1px solid var(--border);white-space:nowrap}
+  .bench-cases td{padding:6px 8px;border:1px solid var(--border);color:var(--text2);vertical-align:top}
+  .bench-cases .ph{color:var(--text3);font-style:italic}
+  .bench-metrics{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .bench-metrics li{font-size:12.5px;color:var(--text);display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+  .bench-metrics li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0}
+  .bench-metrics li b{color:var(--text)}
+  .bench-note{font-size:11px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px solid var(--border2);line-height:1.5}
+  .bench-tier{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border2)}
+  .bench-tier:last-of-type{border-bottom:none}
+  .tier-name{flex-shrink:0;width:60px;font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:4px}
+  .tier-use{background:rgba(122,128,139,.2);color:var(--text2)}
+  .tier-good{background:rgba(47,107,255,.15);color:var(--primary)}
+  .tier-better{background:rgba(212,160,23,.15);color:var(--accent)}
+  .tier-body{flex:1;font-size:13.5px;color:var(--text);line-height:1.6}
+  .doc ul,.doc ol{margin:0 0 16px;padding-left:24px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="left">
+    <div class="logo">L1</div>
+    <h1>平衡管线助手 · 设计文档</h1>
+  </div>
+  <nav>
+    <a href="index.html#balance"><span class="material-symbols-outlined" style="font-size:18px">smart_toy</span>交互原型</a>
+    <a href="flow.html"><span class="material-symbols-outlined" style="font-size:18px">account_tree</span>流程图</a>
+    <a href="docs.html" class="active"><span class="material-symbols-outlined" style="font-size:18px">menu_book</span>设计文档</a>
+  </nav>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="doc-switch">
+      <button class="active" data-doc="overview"><span class="material-symbols-outlined" style="font-size:16px">article</span>设计文档</button>
+      <button data-doc="capability"><span class="material-symbols-outlined" style="font-size:16px">tune</span>具体能力需求</button>
+      <a class="external" href="https://doc.weixin.qq.com/sheet/e3_AcAAlgbDAPUCNl8no04YGQnCkj7a1?scode=AJEAIQdfAAotHBaHmy" target="_blank"><span class="material-symbols-outlined" style="font-size:16px">table_chart</span>开发文档表格 ↗</a>
+    </div>
+
+    <div class="doc-header">
+      <div class="eyebrow">AI 业务线 · 策划配置</div>
+      <h1 id="doc-title">AI-平衡管线助手 · 设计文档</h1>
+      <div class="meta">
+        <span><span class="material-symbols-outlined" style="font-size:16px">person</span>策划侧</span>
+        <span><span class="material-symbols-outlined" style="font-size:16px">edit</span>AI 辅助生成</span>
+        <span><span class="material-symbols-outlined" style="font-size:16px">update</span>2026-07-04</span>
+        <span><span class="material-symbols-outlined" style="font-size:16px">groups</span>面向：策划 / PM / 程序</span>
+      </div>
+    </div>
+
+    <div class="doc-wrap active" id="wrap-overview"><article class="doc" id="doc-overview"></article></div>
+    <div class="doc-wrap" id="wrap-capability"><article class="doc" id="doc-capability"></article></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script>
+const OVERVIEW_HTML = `<h1>AI-平衡管线助手 · 设计文档</h1>
+
+<div class="doc-intro">
+  <p class="lead">平衡侧大量人力花在上下游沟通、细节配置、数据收集与整合分析上。本助手把流程固定、依赖前置经验的环节交给 AI，策划聚焦判断与拍板。</p>
+  <div class="legend-card">
+    <div class="legend-title">图例说明</div>
+    <div class="legend-row"><span class="ai-dot"></span><span class="ai-label">蓝色</span> · 可交给 AI 完成的机械步骤</div>
+    <div class="legend-row"><span class="human-dot"></span><span class="human-label">默认色</span> · 需人工把控的环节</div>
+  </div>
+</div>
+
+<h2>当前痛点 · 调整英雄的流程</h2>
+
+<div class="flow-steps">
+  <div class="step human">
+    <div class="step-num">1</div>
+    <div class="step-body"><div class="step-name">确定调整预期</div><div class="step-note">策划拍板调整方向与目标</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">2</div>
+      <div class="step-body"><div class="step-name">方案准备</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>收集数据：mdax、PVP3.0</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>数据整合</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>方案计算：包含分等级、分属性等细节经验（数据组已有模型）</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">3</div>
+    <div class="step-body"><div class="step-name">方案确认</div><div class="step-note">人工审核</div></div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">4</div>
+      <div class="step-body"><div class="step-name">确定上线时间和上线版本</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>TAPD 模板建单 & 填写调整内容</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>公告撰写</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>同步协作部门（运营 / 百星团 / 大神团）、填写各类相关表格、信息同步</div>
+      <div class="sub-step muted">*海外涉及本地化相关流程</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">5</div>
+      <div class="step-body"><div class="step-name">方案配置 & 自测</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>战斗数值配置（age / buff 表 / 英雄表等）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>文本描述配置（巨多细节：富文本、伤害结构等）</div>
+      <div class="sub-step muted">*海外还涉及参数化、格式简化等配置</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">6</div>
+      <div class="step-body"><div class="step-name">体验服上线后 · 方案结果验证</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>收集数据（PVP3.0、mdax）</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>数据整合</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>相关计算</div>
+    </div>
+  </div>
+
+  <div class="step-group">
+    <div class="step human">
+      <div class="step-num">7</div>
+      <div class="step-body"><div class="step-name">其他验证手段 & 渠道的信息收集汇总</div></div>
+    </div>
+    <div class="sub-steps">
+      <div class="sub-step ai"><span class="ai-dot"></span>舆情</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>百星团 & 大神团</div>
+      <div class="sub-step ai"><span class="ai-dot"></span>AI（包含 SL 和 RL）</div>
+      <div class="sub-step muted">*海外涉及本地化同步、特殊格式</div>
+    </div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">8</div>
+    <div class="step-body"><div class="step-name">信息同步各渠道</div><div class="step-note">研发群内部等，人工判断</div></div>
+  </div>
+
+  <div class="step human">
+    <div class="step-num">9</div>
+    <div class="step-body"><div class="step-name">方案有效性判断</div><div class="step-note">纯人工，但可加入 AI 前置判断</div></div>
+  </div>
+</div>
+
+<h2>现状与机会点</h2>
+
+<div class="point-cards">
+  <div class="point-card">
+    <div class="point-tag tag-blue">高价值</div>
+    <p>当前平衡组大量人力放在上述流程的第 <b>2、4、5、6、7、8</b> 步。平衡组期望解放人力，以 cover 更多有价值的工作内容（需专业组评估）。</p>
+  </div>
+  <div class="point-card">
+    <div class="point-tag tag-green">可落地</div>
+    <p>整体流程是固定工作流，流程高度标准化、有标准的输入和输出，适合使用 Agent 完成。</p>
+  </div>
+</div>
+
+<h2>期望目标</h2>
+
+<p>把流程固定、依赖大量前置经验与知识的，上述多个环节交给 AI，策划负责：</p>
+<div class="goal-list">
+  <div class="goal-item"><span class="goal-icon">🎯</span><div><b>调整前</b>：确定调整预期，整体调整方案把控和配置效果验收。</div></div>
+  <div class="goal-item"><span class="goal-icon">🏁</span><div><b>调整后</b>：方案有效性判断。</div></div>
+</div>
+
+<h2>理想化的使用流程</h2>
+
+<ol class="ideal-flow">
+  <li><b>方案确定</b>：策划定明确的调整内容和预期，AI 生成方案。
+    <ul>
+      <li>例如，策划希望通过调整小乔 1 技能伤害，降低 1% 的胜率；</li>
+      <li>输入信息后，AI 直接给出一个或多个调整方案和范围，人工敲定。</li>
+    </ul>
+  </li>
+  <li><b>确定上线时间和上线版本</b>：AI 与策划确认方案、上线时间等信息后，据此完成以下内容，人验收各项结果。
+    <ul>
+      <li><span class="ai-text">TAPD 模板建单 & 填写调整内容</span></li>
+      <li><span class="ai-text">公告撰写</span></li>
+      <li><span class="ai-text">同步协作部门（运营 / 百星团 / 大神团）、填写各类相关表格、信息同步</span></li>
+    </ul>
+  </li>
+  <li><b>方案配置 & 自测</b>：AI 根据调整方案，在指定分支工程完成配置与自测，策划验收后提交。
+    <ul>
+      <li><span class="ai-text">战斗数值配置（age / buff 表 / 英雄表等）</span></li>
+      <li><span class="ai-text">文本描述配置（巨多细节：富文本、伤害结构等）</span></li>
+      <li>策划手动提交并进行合并操作（提交仍由人工进行）。</li>
+    </ul>
+  </li>
+  <li><b>体验服上线后 · 方案结果验证</b>：均由 AI 完成，策划分析信息。
+    <ul>
+      <li><span class="ai-text">收集数据（PVP3.0、mdax）</span></li>
+      <li><span class="ai-text">数据整合</span></li>
+      <li><span class="ai-text">相关计算</span></li>
+    </ul>
+  </li>
+  <li><b>其他验证手段 & 渠道的信息收集汇总</b>：当前已有舆情工具，需补充其他渠道信息收集 + 整体汇总，策划分析信息。</li>
+  <li><b>信息同步各渠道</b>（研发群内部等）：此处仍由人工判断。</li>
+  <li><b>方案有效性判断</b>：AI 根据第 4、5 步的信息做前置判断，最终效果由平衡侧专业判断确定。</li>
+</ol>
+
+<h2>适用范围与边界</h2>
+
+<h3>首批目标范围</h3>
+<div class="scope-list">
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>常规的英雄战斗数值平衡调整（技能伤害、冷却、属性等），有标准输入输出</div>
+  <div class="scope-item scope-in"><span class="material-symbols-outlined">check_circle</span>已有数据模型（数据组）可支撑的方案计算</div>
+</div>
+
+<h3>第一期暂不适用（仍以人工为主）</h3>
+<div class="scope-list">
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>涉及新机制、重做级别的大改</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>需要跨部门复杂决策、无法量化预期的调整</div>
+  <div class="scope-item scope-out"><span class="material-symbols-outlined">cancel</span>海外本地化特殊流程中需人工把控的部分</div>
+</div>
+`;
+const CAPABILITY_HTML = `<div class="cap-intro">
+  <p class="lead">把前文流程中所有蓝色（可交给 AI）步骤，归并成 <b>5 项核心能力</b>。每项只写清三件事：<b>策划要什么、AI 给策划什么、落地后怎么验收</b>。实现细节（接口、字段、处理步骤）是程序的事，不在此文档。验收标准三层：<b>能用 → 好用 → 比人强</b>，通过率 &gt; 人工即验收通过。</p>
+</div>
+
+<h2>能力总表与优先级</h2>
+<p>优先级定义：<b>P0</b> = 端到端主干闭环，缺了整条跑不通；<b>P1</b> = 高省时，铺满机械大头，但非闭环卡点；<b>P2</b> = 已有工具或验证厚度补充。</p>
+
+<table class="cap-table">
+  <thead><tr><th>编号</th><th>能力</th><th>覆盖的蓝色步骤</th><th>优先级</th></tr></thead>
+  <tbody>
+    <tr><td class="cap-id">C1</td><td>数据采集与整合</td><td>方案准备的数据收集/整合、上线后验证的数据收集/整合</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C2</td><td>方案计算</td><td>方案计算（分等级/分属性，调数据组模型）</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C3</td><td>方案配置执行</td><td>战斗数值配置 + 文本描述配置</td><td><span class="p0">P0</span></td></tr>
+    <tr><td class="cap-id">C4</td><td>单据与文书自动化</td><td>TAPD 建单填写、公告撰写、协作部门同步填表</td><td><span class="p1">P1</span></td></tr>
+    <tr><td class="cap-id">C5</td><td>有效性前置判断</td><td>结果比对计算、多渠道信息汇总、方案有效性前置判断</td><td><span class="p1">P1</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout-note">
+  <b>说明</b>：原始流程里的「结果验证计算」拆进了 C1（数据采集复用）和 C5（比对判断）；「多渠道信息汇总」并入 C5——舆情、专家反馈、AI 对局结果的唯一去向是喂给有效性判断，不做独立交付物。
+</div>
+
+<h2>C1 · 数据采集与整合 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：策划要拉某个英雄的对局数据时，不用手动去 mdax、PVP3.0 各查一遍再自己对齐合并。告诉 AI 查谁、查什么、什么范围，AI 给一份数据集，调整前备方案、上线后验证两处共用。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>查哪个英雄 / 哪个技能</li>
+        <li>查哪些指标（胜率、Ban、Pick、伤害、承伤、KDA 等，按需勾）</li>
+        <li>时间范围（起止日期 / 版本号）</li>
+        <li>怎么看（按段位 / 分路 / 大区 / 模式切片，可选）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>一张数据表：每行一个「指标 × 切片」，含数值和样本量</li>
+        <li>口径说明：每个指标从哪来、怎么算的</li>
+        <li>数据有问题的地方标出来（缺失、异常、样本不够）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">无。纯机械。但「口径映射表」「异常判定规则」需一线一次性定义。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给标准查询，AI 输出数据表与人工手查一致；无数据时明确标出，不报错不编数；异常值不混进正常值。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次耗时 &lt; 人工的【待定】倍；多指标多切片一次出齐，不用反复查。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">准确率（vs 人工）&gt;【待定】%；异常/缺失标记覆盖率 100%；两源同名指标口径统一率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C2 · 方案计算 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：策划说「小乔 1 技能，胜率降 1%」，AI 给出具体改哪个属性、从 X 到 Y 的候选方案，供策划敲定。AI 用数据组已有模型算，不替代人决策。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>调整意图：改谁、改什么指标、目标变化量、容差</li>
+        <li>约束：哪些参数可改、范围多少</li>
+        <li>（C1 的当前数据集，AI 自动取）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>1~N 个候选方案，每个含：改什么、从X到Y、预期效果、依据</li>
+        <li>方案间差异说明</li>
+        <li>模型算不了的部分明确标「需人工」，不硬编</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>方案敲定由人</b>——AI 出候选，策划选定或微调。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给标准意图，AI 输出候选方案四要素齐全；模型算不了的明确标「需人工」，不编方案。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次出方案耗时 &lt; 人工的【待定】倍；多候选时差异说清，不用人再算一遍对比。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">模型覆盖内方案预期一致率 &gt;【待定】%；未覆盖部分标注率 100%；不硬编率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C3 · 方案配置执行 <span class="p0">P0</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：方案敲定后，AI 在指定分支把配置落下去——改哪些表、哪些字段、改成什么，都给改好并自测。AI 只动该动的字段，不该碰的不碰，提交合并仍由人。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>敲定的方案（C2 输出 + 确认）</li>
+        <li>落哪个分支</li>
+        <li>（可改字段白名单、配置规范，AI 自带）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>配置改动清单：哪个文件、哪个字段、从X到Y</li>
+        <li>自测结果：改后实际值是否符合方案</li>
+        <li>越界拦截记录（如果有）</li>
+        <li>不自动提交，等人工验收</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>提交合并由人</b>；文本描述类 <b>需重点验收</b>（细节多、易错）。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给敲定方案，AI 输出改动清单 + 自测结果；越界字段拦住标出、不改；不自动提交。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">单次配置耗时 &lt; 人工的【待定】倍；改动清单一次给齐，不用人逐个查前后。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">逻辑骨架字段零改动；白名单越界拦截率 100%；数值实际=方案比率 100%；自动提交率 0%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C4 · 单据与文书自动化 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：方案和上线时间定了之后，TAPD 建单、公告撰写、给协作部门填表同步这些固定格式的文书活，AI 套模板批量做，策划确认后发出。</div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>敲定方案 + 上线时间 / 版本</li>
+        <li>（各类模板：TAPD单、公告、各部门表格，AI 自带）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>建好并回填的 TAPD 单</li>
+        <li>公告草稿</li>
+        <li>各协作部门填好的表格 + 同步消息</li>
+        <li>全部待人工确认后发出</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ 所有对外文书（公告、跨部门同步）<b>发出前由人确认</b>。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给方案+时间，AI 输出单据/公告/表格；缺字段标出待补、不瞎填；不漏任一协作部门。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">全套文书一次出齐，耗时 &lt; 人工的【待定】倍；不用人逐个部门填一遍。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">必填字段填写率 100%；与方案内容一致率 100%；协作部门遗漏率 0%；发出前人工确认保留率 100%。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>C5 · 有效性前置判断 <span class="p1">P1</span></h2>
+<div class="cap-card">
+  <div class="cap-solve"><b>要解决</b>：上线后（或体验服）按方案预期算出达标/偏离/待观察的结论，把多渠道反馈汇总，给策划一份前置报告。AI 只做前置，不替人拍板。</div>
+  <div class="cap-support">
+    <div class="cap-support-title">本工具支持（策划可在对话里调，AI 重算不重拉）</div>
+    <div class="cap-support-list">
+      <div class="cap-support-item"><span class="material-symbols-outlined">science</span><div><b>体验服数据</b>：可取体验服对局数据做上线前预判，不止正式服上线后</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">analytics</span><div><b>多指标可取</b>：胜率 / Ban率 / Pick率 / 场均伤害 / 承伤 / KDA，按需勾选，不限于胜率</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">forum</span><div><b>舆情收集</b>：接现成舆情工具，拉正负反馈与热点，与数值一起汇总</div></div>
+      <div class="cap-support-item"><span class="material-symbols-outlined">chat</span><div><b>对话调优</b>：指标口径、比对窗口、渠道权重、判断阈值，都可在对话里改，AI 重算</div></div>
+    </div>
+  </div>
+  <div class="cap-io">
+    <div class="cap-io-col">
+      <div class="cap-io-label">策划给什么（输入）</div>
+      <ul>
+        <li>（方案预期 + 容差，AI 自动从工作空间取）</li>
+        <li>验证数据：体验服 或 上线后（可选时段）</li>
+        <li>勾选要比对的指标（默认胜率+Ban+伤害，可改）</li>
+        <li>（多渠道反馈 AI 自动拉）</li>
+      </ul>
+    </div>
+    <div class="cap-io-col">
+      <div class="cap-io-label">AI 给策划什么（输出）</div>
+      <ul>
+        <li>比对结论：每个指标达标/偏离/待观察</li>
+        <li>多渠道反馈汇总（正负面、热点）</li>
+        <li>一份前置报告，供人拍板</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cap-meta">
+    <div class="meta-row"><span class="meta-label">人工卡点</span><span class="meta-val human-tag">⚠️ <b>最终有效性由平衡侧拍板</b>，AI 只给量化前置。</span></div>
+  </div>
+  <div class="cap-bench">
+    <div class="bench-title"><span class="material-symbols-outlined">flag</span>落地验收</div>
+    <div class="bench-tier">
+      <div class="tier-name tier-use">能用</div>
+      <div class="tier-body">给方案+上线后数据，AI 输出比对结论（达标/偏离/待观察）+ 多渠道汇总；渠道冲突时两方都摆出来。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-good">好用</div>
+      <div class="tier-body">数据+舆情一次拉齐汇总，耗时 &lt; 人工的【待定】倍；指标/窗口/阈值对话可改、重算不重拉。</div>
+    </div>
+    <div class="bench-tier">
+      <div class="tier-name tier-better">比人强</div>
+      <div class="tier-body">比对结论与人工一致率 &gt;【待定】%；关键反馈遗漏率 0%；拍板保留人工率 100%；体验服/多指标/舆情全支持。<b>通过率 &gt; 人工即验收通过。</b></div>
+    </div>
+    <div class="bench-note">阈值数值为占位，策划与程序对齐时填入实测值。</div>
+  </div>
+</div>
+
+<h2>推进次序</h2>
+<div class="roadmap">
+  <div class="road-step">
+    <div class="road-num">1</div>
+    <div class="road-body"><b>先跑通 P0 主干闭环</b>：C1 数据 → C2 方案计算 → C3 配置执行。串起来 = 一个方案从「拉数据」到「落配置」的端到端最小闭环，先出第一版可用。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">2</div>
+    <div class="road-body"><b>再上 P1 铺省时面</b>：C4 单据文书（省大量重复文书工时）、C5 有效性前置判断（补上线后验证闭环）。</div>
+  </div>
+  <div class="road-step">
+    <div class="road-num">3</div>
+    <div class="road-body"><b>关键路径依赖</b>：C1 的取数接口、C2 的数据组模型接口，是整条线的前置卡点，需<b>最先与程序对齐</b>。</div>
+  </div>
+</div>
+
+<h2>方案输出格式（策划给到标准模板）</h2>
+<div class="output-fmt">
+  <div class="fmt-item"><span class="fmt-num">1</span><div><b>调整对象</b>：英雄 / 技能 / 属性（例：小乔 1 技能伤害）</div></div>
+  <div class="fmt-item"><span class="fmt-num">2</span><div><b>调整幅度</b>：从 X 改到 Y</div></div>
+  <div class="fmt-item"><span class="fmt-num">3</span><div><b>预期指标</b>：目标效果与容差（例：胜率 -1%，容差 ±0.3%）</div></div>
+  <div class="fmt-item"><span class="fmt-num">4</span><div><b>依据</b>：基于哪些数据与模型计算得出</div></div>
+</div>
+
+<h2>取舍与成本</h2>
+<table class="cap-table">
+  <thead><tr><th>维度</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>生成速度</b></td><td>单个方案生成 + 配置耗时【待定】分钟；批量或复杂结构更慢</td></tr>
+    <tr><td><b>生成质量</b></td><td>一次通过率【待定】%；数值方向类较稳，文本描述类需重点验收</td></tr>
+    <tr><td><b>生成成本</b></td><td>单次【待定】元；高频常规调整走性价比模型，重要版本走高质量模型</td></tr>
+  </tbody>
+</table>
+
+<h2>后续迭代方向</h2>
+<ol>
+  <li><b>经验沉淀</b>：把「调整意图 → 数值方案」的历史映射沉淀为范例，供后续参考；</li>
+  <li><b>模型校准</b>：用上线后实际胜率持续回测校准方案计算模型；</li>
+  <li><b>档位放开</b>：从「AI 出草案、人工敲定」逐步放开到低风险改动的自动化。</li>
+</ol>
+`;
+const TITLES = { overview: 'AI-平衡管线助手 · 设计文档', capability: 'AI-平衡管线助手 · 具体能力需求' };
+
+document.getElementById('doc-overview').innerHTML = OVERVIEW_HTML;
+document.getElementById('doc-capability').innerHTML = CAPABILITY_HTML;
+
+function buildSidebar(docKey){
+  const sb = document.getElementById('sidebar');
+  const doc = document.getElementById('doc-'+docKey);
+  const heads = [...doc.querySelectorAll('h2, h3')];
+  let html = '<h3>目录</h3>';
+  heads.forEach((h, i) => {
+    h.id = 'sec-'+docKey+'-'+i;
+    const cls = h.tagName === 'H3' ? 'lvl2' : '';
+    const txt = h.textContent.replace(/^#+\s*/, '');
+    html += '<a class="'+cls+'" href="#sec-'+docKey+'-'+i+'" onclick="go(event,this)">'+txt+'</a>';
+  });
+  sb.innerHTML = html;
+}
+function go(e, a){ e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth',block:'start'}); }
+
+document.querySelectorAll('.doc-switch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.doc;
+    document.querySelectorAll('.doc-switch button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.doc-wrap').forEach(w => w.classList.remove('active'));
+    document.getElementById('wrap-'+key).classList.add('active');
+    document.getElementById('doc-title').textContent = TITLES[key];
+    buildSidebar(key);
+    window.scrollTo(0,0);
+  });
+});
+buildSidebar('overview');
+</script>
+</body>
+</html>

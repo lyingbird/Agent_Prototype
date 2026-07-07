@@ -1,8 +1,21 @@
 /* =========================================================================
- *  皮肤管线助手 · 数据（5 阶段 / 7 屏 / 3 卡点 / 6 产物）
- *  流程：前策 → 概念与设计 → 制作 → 验收 → 退化修复
- *  核心：逻辑骨架不动、只换表现层；AI 做机械，人做创意与品质拍板
+ *  皮肤管线助手 · 数据（散点 workflow 架构 · 对齐平衡管线助手 V2.0）
+ *  - 3 个单点工具：前策铺量 / 表现层配置 / 验收自检（可脱离主流程单独调）
+ *  - 主流程 5 阶段 7 屏：前策 → 概念与设计 → 制作 → 验收 → 退化修复
+ *  - 1 个任务工作空间：一次皮肤制作的全部产物聚合
+ *  - 3 个人工卡点：概念定稿（design）/ 配置验收提交（make）/ 品质拍板（quality）
+ *  - 核心：逻辑骨架不动、只换表现层；AI 做机械，人做创意与品质拍板
+ *  - 任务类型标签（颜色只区分类型，不踩对错语义）：皮肤制作/前策铺量/表现层配置/验收自检/退化修复
  *  ========================================================================= */
+
+/* 皮肤任务类型 → 标签颜色（追加到 data_balance.js 的 TASK_TYPES，色相区分，避开绿红橙的对错语义） */
+Object.assign(TASK_TYPES, {
+  skin:    { label: '皮肤制作',     color: '#2f6bff' }, // 蓝·完整主流程
+  brief:   { label: '前策铺量',     color: '#0fb5d6' }, // 青
+  make:    { label: '表现层配置',   color: '#9b6dff' }, // 紫
+  verify:  { label: '验收自检',     color: '#d4a017' }, // 琥珀
+  degrade: { label: '退化修复',     color: '#e879a6' }, // 品红
+});
 
 const SKIN_PRODUCTS = [
   { name:'前策材料', icon:'lightbulb' },
@@ -22,17 +35,47 @@ ASSISTANTS.skin = {
   status: '内测中',
   statusColor: 'warning',
   desc: '皮肤前策、设计文档、表现层配置到验收与退化修复的管线提效。',
-  firstScreen: 'brief',
+  docsUrl: 'docs_skin.html',
+  docsSub: '设计文档 + 具体能力需求',
+  archTitle: '表现层管线架构',
+  archDesc: '逻辑骨架不动、只换表现层。AI 做机械（铺量/配表现层/自检/退化定位），策划做创意与品质拍板。3 个独立工具既能单点调也能被主流程串，工作空间让单点重跑不丢上下文。',
+  firstScreen: 'home',
   stages: ['前策', '概念与设计', '制作', '验收', '退化修复'],
   products: SKIN_PRODUCTS,
   taskList: [
-    { name:'李白·凤求凰·特效退化排查', status:'待确认', statusColor:'warning', time:'今天 09:15', current:true },
-    { name:'貂蝉·仲夏夜之梦·重塑', status:'进行中', statusColor:'primary', time:'昨天 14:30' },
-    { name:'韩信·白龙吟·表现层配置', status:'待验收', statusColor:'warning', time:'06-20' },
-    { name:'王昭君·偶像歌手·验收', status:'进行中', statusColor:'primary', time:'06-19' },
-    { name:'赵云·引擎之心·归档', status:'已归档', statusColor:'secondary', time:'06-15', dim:true },
+    /* 历史任务列表：每个任务带 type（决定标签颜色文字），含单点调用记录 */
+    { name:'李白·凤求凰·特效退化排查', type:'degrade', status:'待确认', statusColor:'warning', stage:'退化方案待验收', time:'今天 09:15', current:true },
+    { name:'貂蝉·仲夏夜之梦·重塑', type:'skin', status:'进行中', statusColor:'primary', stage:'概念与设计', time:'昨天 14:30' },
+    { name:'韩信·白龙吟·表现层配置', type:'make', status:'待验收', statusColor:'warning', stage:'配置待验收', time:'06-20' },
+    { name:'王昭君·偶像歌手·验收', type:'verify', status:'进行中', statusColor:'primary', stage:'自检比对中', time:'06-19' },
+    { name:'赵云·引擎之心·归档', type:'skin', status:'已归档', statusColor:'secondary', stage:'已归档', time:'06-15', dim:true },
   ],
+  home: {
+    /* 主入口大卡（标题/描述/落地屏，供 app.js 读取） */
+    mainEntry: {
+      title: '新建皮肤制作',
+      desc: '跑一次完整皮肤管线：前策 → 概念与设计 → 表现层配置 → 验收 → 退化修复。5 阶段串成主流程，每步产物落任务工作空间。',
+      screen: 'brief',
+    },
+    historyTasks: [
+      { name:'李白·凤求凰·特效退化排查', type:'degrade', status:'待确认', statusColor:'warning', stage:'退化方案待验收', time:'今天 09:15', current:true },
+      { name:'貂蝉·仲夏夜之梦·重塑', type:'skin', status:'进行中', statusColor:'primary', stage:'概念与设计', time:'昨天 14:30' },
+      { name:'韩信·白龙吟·表现层配置', type:'make', status:'待验收', statusColor:'warning', stage:'配置待验收', time:'06-20' },
+      { name:'王昭君·偶像歌手·验收', type:'verify', status:'进行中', statusColor:'primary', stage:'自检比对中', time:'06-19' },
+      { name:'赵云·引擎之心·归档', type:'skin', status:'已完成', statusColor:'tertiary', stage:'已归档', time:'06-15' },
+    ],
+    tools: [
+      { id:'tool_brief', name:'前策铺量', icon:'lightbulb',
+        desc:'拉近似风格/竞品/场景，出前策材料与概念草案。', badge:'单点' },
+      { id:'tool_make', name:'表现层配置', icon:'layers',
+        desc:'配表现层 Track + 白名单校验，产 Diff。', badge:'单点' },
+      { id:'tool_verify', name:'验收自检', icon:'fact_check',
+        desc:'逐条比对三条红线/清晰度/手感，前置判断供拍板。', badge:'单点' },
+    ],
+  },
   screens: [
+
+/* ============ 主流程 5 阶段 / 7 屏 ============ */
 
 /* ---- ① 前策铺量 ---- */
 {
@@ -249,6 +292,141 @@ ASSISTANTS.skin = {
       ] },
     { label:'打回重修', primary:false, next:null,
       reply:[ { role:'ai', text:'好的，告诉我修复哪里没达标，我重新给方案。' } ] },
+  ],
+},
+
+/* ============ 单点工具 3 个 ============ */
+
+/* ---- 单点 · 前策铺量 ---- */
+{
+  id: 'tool_brief', stage: 0, isTool: true, title: '前策铺量',
+  subtitle: '独立工具 · 产物落工作空间，表现层配置/验收自检可复用',
+  inputHint: '说清主题与调性，或补充风格要求…',
+  messages: [
+    { role:'ai', text:'这是「前策铺量」工具。你说主题与调性，我拉近似风格/竞品/场景参考铺量，出前策材料与概念草案。拉完落到工作空间，你可以继续进表现层配置，也可以就到这。' },
+    { role:'user', text:'李白·凤求凰，国风仙侠，飘逸剑仙气质' },
+    { role:'ai', text:'好，按主题拉了参考并铺了一版前策材料：', card:{ type:'briefCard' } },
+    { role:'ai', text:'前策材料已落到任务工作空间。需要的话可继续进表现层配置，或返回首页。' },
+  ],
+  products: buildProducts(SKIN_PRODUCTS, 1, arr => { arr[0].isNew = true; }),
+  todos: [
+    { text:'核对主题与调性（李白·凤求凰·国风仙侠）', done:true },
+    { text:'查看参考铺量与概念草案', done:false },
+    { text:'继续进表现层配置 或 返回首页', done:false },
+  ],
+  aiFallback: [
+    '参考从皮肤 COC 和历史案例库拉，需要换方向告诉我。',
+    '工具产物都落工作空间，下次进表现层配置能直接读定稿方向。',
+  ],
+  actions: [
+    { label:'继续进表现层配置 →', primary:true, kind:'normal', next:'tool_make',
+      preMessages:[
+        { role:'user', text:'继续进表现层配置' },
+        { role:'ai', text:'好，我读工作空间里的定稿方向。你可在编辑器选中皮肤对象，我按设计配表现层 Track。' },
+      ] },
+    { label:'返回助手首页', primary:false, next:null, goHome:true,
+      reply:[ { role:'ai', text:'已返回。前策材料留在工作空间，随时可继续。' } ] },
+  ],
+},
+
+/* ---- 单点 · 表现层配置 ---- */
+{
+  id: 'tool_make', stage: 0, isTool: true, title: '表现层配置',
+  subtitle: '独立工具 · 读工作空间定稿方向，配表现层 Track + 白名单校验',
+  inputHint: '对配置或白名单校验有疑问…',
+  messages: [
+    { role:'ai', text:'这是「表现层配置」工具。我从工作空间读了定稿方向，你在编辑器选中皮肤对象后，我按设计配表现层 Track（逻辑骨架不动）。' },
+    { role:'ai', text:'表现层 Track 配好，Diff：', card:{ type:'trackDiff' } },
+    { role:'ai', text:'可改字段白名单校验完成，无越界：', card:{ type:'whitelist' } },
+    { role:'ai', text:'配置 Diff 已落到工作空间，可被验收自检复用。验收后提交合并由你完成。' },
+  ],
+  products: buildProducts(SKIN_PRODUCTS, 4, arr => { arr[3].isNew = true; }),
+  todos: [
+    { text:'选中皮肤对象（编辑器）', done:true },
+    { text:'核对表现层 Track Diff', done:false },
+    { text:'确认白名单校验无越界', done:false },
+  ],
+  aiFallback: [
+    '只改了表现层 Track，逻辑骨架字段未动，白名单全部通过。',
+    'Diff 改动与定稿方向一致，提交合并由你手动完成。',
+  ],
+  actions: [
+    { label:'✓ 验收并提交', primary:true, kind:'checkpoint', next:null, finish:true,
+      preMessages:[
+        { role:'user', text:'验收通过' },
+        { role:'ai', text:'已提交，表现层配置 Diff 落到工作空间。本次单点调用完成。' },
+      ] },
+    { label:'继续进验收自检 →', primary:false, next:'tool_verify',
+      preMessages:[
+        { role:'user', text:'继续进验收自检' },
+        { role:'ai', text:'好，我读工作空间里的表现层配置，按验收清单逐条自检。' },
+      ] },
+    { label:'返回助手首页', primary:false, next:null, goHome:true,
+      reply:[ { role:'ai', text:'已返回。配置 Diff 留在工作空间。' } ] },
+  ],
+},
+
+/* ---- 单点 · 验收自检（含自动比对 + 前置判断供拍板） ---- */
+{
+  id: 'tool_verify', stage: 0, isTool: true, title: '验收自检',
+  subtitle: '独立工具 · 读工作空间表现层配置，自检 + 前置判断供拍板',
+  inputHint: '对自检项、标准或结论提问…',
+  messages: [
+    { role:'ai', text:'这是「验收自检」工具。我从工作空间读了表现层配置，按验收清单逐条自检：', card:{ type:'verifyList' } },
+    { role:'ai', text:'综合自检与差异化比对，前置品质判断：', card:{ type:'qualityVerdict' } },
+    { role:'ai', text:'复盘材料已整理：', card:{ type:'retrospect' } },
+    { role:'ai', text:'前置判断「达标」。最终品质与调性由你拍板——差异化是硬性评审维度，我不替你下结论。自检项、差异化维度有异议，下面直接说，我重检。' },
+  ],
+  products: buildProducts(SKIN_PRODUCTS, 5, arr => { arr[4].isNew = true; }),
+  todos: [
+    { text:'查看三条红线 / 清晰度 / 手感自检', done:false },
+    { text:'查看差异化比对与前置判断', done:false },
+    { text:'拍板（判定达标/返工/转终审）', done:false },
+  ],
+  aiFallback: [
+    '三条红线全过；清晰度有 1 项特效遮挡待改进，改法已列。',
+    '差异化比对与现有皮肤区分度足够，前置判断达标。',
+    '若你判断不达标，可转人工终审或返工重做。',
+  ],
+  actions: [
+    { label:'✓ 判定品质达标并归档', primary:true, kind:'checkpoint', next:null, finish:true,
+      preMessages:[
+        { role:'user', text:'判定品质达标，归档' },
+        { role:'ai', text:'已归档，验收自检报告落到工作空间。本次单点调用完成。' },
+      ] },
+    { label:'需返工重做', primary:false, next:null,
+      reply:[ { role:'ai', text:'好的，我已标注返工项。可回表现层配置调整后再来复检。' } ] },
+    { label:'返回助手首页', primary:false, next:null, goHome:true,
+      reply:[ { role:'ai', text:'已返回。自检结果留在工作空间。' } ] },
+  ],
+},
+
+/* ============ 任务工作空间 ============ */
+
+{
+  id: 'workspace', stage: 0, isWorkspace: true, title: '任务工作空间',
+  subtitle: '本次李白·凤求凰制作全部产物 · 任何工作流可读',
+  inputHint: '输入备注或提问…',
+  messages: [
+    { role:'ai', text:'这是本次「李白·凤求凰」的任务工作空间。所有工作流的产物都落在这里，互相可读、可复用：' },
+    { role:'ai', text:'前策材料（前策铺量产物，被表现层配置复用）：', card:{ type:'briefCard' } },
+    { role:'ai', text:'设计文档 + 白盒手感卡（设计文档生成产物）：', card:{ type:'designDocs' } },
+    { role:'ai', text:'表现层配置 Diff（表现层配置产物，被验收自检复用）：', card:{ type:'trackDiff' } },
+    { role:'ai', text:'验收自检报告（验收自检产物）：', card:{ type:'verifyList' } },
+    { role:'ai', text:'退化修复方案（退化修复产物）：', card:{ type:'degradeAnalysis' } },
+  ],
+  products: buildProducts(SKIN_PRODUCTS, 6),
+  todos: [
+    { text:'任意产物可点开查看详情', done:false },
+    { text:'单点重跑某工作流会读这里的上下文', done:true },
+  ],
+  aiFallback: [
+    '工作空间里的产物是结构化的，工作流间靠 schema 传递。',
+    '单点重跑「表现层配置」会读已有定稿方向，不重头铺量。',
+  ],
+  actions: [
+    { label:'返回助手首页', primary:false, next:null, goHome:true,
+      reply:[ { role:'ai', text:'已返回助手首页。' } ] },
   ],
 },
 

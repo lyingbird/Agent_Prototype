@@ -31,6 +31,9 @@ function render() {
   const app = $('#app');
   if (state.view === 'hub') {
     app.innerHTML = renderTopbar('hub') + renderHub();
+  } else if (state.view === 'assistantHome') {
+    app.innerHTML = renderTopbar('assistantHome') + renderAssistantHome();
+    bindAssistantHome();
   } else {
     app.innerHTML = renderTopbar('workspace') + renderWorkspace();
     bindWorkspace();
@@ -43,7 +46,7 @@ function render() {
  * ========================================================================= */
 function renderTopbar(mode) {
   const a = currentAssistant();
-  const breadcrumb = mode === 'workspace'
+  const breadcrumb = (mode === 'workspace' || mode === 'assistantHome')
     ? `<nav class="flex items-center gap-xs font-title-sm text-title-sm">
          <span class="text-on-surface-variant cursor-pointer hover:text-on-surface" onclick="goHub()">Agent助手</span>
          <span class="material-symbols-outlined text-[16px] text-on-surface-variant">chevron_right</span>
@@ -64,6 +67,10 @@ function renderTopbar(mode) {
       ${breadcrumb}
     </div>
     <div class="flex items-center gap-lg">
+      <div class="flex items-center gap-xs px-md py-sm bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors" onclick="location.href='flow.html'">
+        <span class="material-symbols-outlined text-[18px] text-primary">account_tree</span>
+        <span class="font-title-sm text-title-sm text-primary">交互流程总览</span>
+      </div>
       <div class="flex items-center gap-xs px-md py-sm bg-surface rounded-lg cursor-pointer hover:bg-surface-highest transition-colors">
         <span class="font-title-sm text-title-sm text-on-surface">王者荣耀</span>
         <span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
@@ -154,6 +161,112 @@ function renderHub() {
 }
 
 /* =========================================================================
+ *  助手首页（散点 workflow 三入口）
+ * ========================================================================= */
+function renderAssistantHome() {
+  const a = currentAssistant();
+  const h = a.home || {};
+  const mainEntry = h.mainEntry || {};
+  const tools = (h.tools||[]).map(t => `
+    <div class="agent-card tonal-1 p-xl rounded-xl border border-outline-variant flex flex-col cursor-pointer relative group" onclick="goToScreen('${t.id}')">
+      <div class="absolute top-4 right-4 px-sm py-0.5 bg-primary/15 text-primary font-label-caps text-[10px] rounded">${t.badge||''}</div>
+      <div class="w-12 h-12 bg-surface-high rounded-lg flex items-center justify-center mb-lg group-hover:bg-primary/20 transition-colors">${icon(t.icon,'text-[28px] text-primary')}</div>
+      <h3 class="font-headline-md text-headline-md mb-xs">${t.name}</h3>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mb-lg line-clamp-2">${t.desc}</p>
+      <div class="mt-auto flex items-center justify-between">
+        <span class="px-sm py-0.5 bg-primary/10 text-primary font-label-caps text-label-caps rounded">${t.badge||''}</span>
+        ${icon('arrow_forward_ios','text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity text-[16px]')}
+      </div>
+    </div>`).join('');
+  const tasks = (h.historyTasks||[]).map(t => {
+    const tp = TASK_TYPES[t.type] || { label: t.type, color: '#9aa0ab' };
+    const sIcon = t.status==='进行中' ? `<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>`
+      : t.status==='待确认' ? `<span class="text-warning text-[14px] leading-none">?</span>`
+      : t.status==='已完成' ? `<span class="text-tertiary text-[14px] leading-none">✓</span>`
+      : `<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>`;
+    return `
+    <div class="flex items-center gap-lg p-lg rounded-lg ${t.current?'bg-surface-high border border-primary/30':'hover:bg-surface-high border border-outline-variant'} cursor-pointer transition-all" onclick="goToScreen('workspace')">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-sm mb-1">
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap" style="background:${tp.color}20;color:${tp.color}">${tp.label}</span>
+          <h4 class="font-title-sm text-title-sm text-on-surface truncate">${t.name}</h4>
+          ${t.current?'<span class="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded font-bold">当前</span>':''}
+        </div>
+        <div class="flex items-center gap-md text-[11px] text-on-surface-variant">
+          <span class="flex items-center gap-xs">${icon('fork_right','text-[12px]')}${t.stage}</span>
+          <span>${t.time}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="flex items-center justify-center w-5 h-5">${sIcon}</span>
+        <span class="font-body-sm text-body-sm ${t.statusColor==='primary'?'text-primary':t.statusColor==='warning'?'text-warning':t.statusColor==='tertiary'?'text-tertiary':'text-on-surface-variant'}">${t.status}</span>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+  <main class="mt-[56px] flex-grow overflow-y-auto bg-background scroll" style="height:calc(100vh - 56px)">
+    <div class="max-w-[1200px] mx-auto px-margin py-xl">
+      <div class="mb-xl">
+        <div class="flex items-center gap-md mb-xs">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">${icon(a.icon,'text-primary text-[24px]',a.fill)}</div>
+          <h1 class="font-display-lg text-display-lg">${a.name}</h1>
+        </div>
+        <p class="font-body-base text-body-base text-on-surface-variant max-w-[680px]">${a.desc}</p>
+      </div>
+
+      <!-- 新建任务（主入口） -->
+      <div class="mb-xl p-xl rounded-xl border border-primary/40 bg-gradient-to-br from-primary/10 to-transparent cursor-pointer hover:border-primary transition-all group" onclick="goToScreen('${mainEntry.screen||'intent'}')">
+        <div class="flex items-center gap-xl">
+          <div class="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center group-hover:scale-105 transition-transform">${icon('rocket_launch','text-primary text-[32px]')}</div>
+          <div class="flex-1">
+            <h2 class="font-headline-md text-headline-md mb-xs">${mainEntry.title||'新建平衡调整'}</h2>
+            <p class="font-body-base text-body-base text-on-surface-variant">${mainEntry.desc||'跑一次完整调整：意图确认 → 数据拉取 → 方案敲定 → 配置执行 → 建单文书 → 效果判断。6 步串成主流程，每步产物落任务工作空间。'}</p>
+          </div>
+          ${icon('arrow_forward_ios','text-primary text-[20px] group-hover:translate-x-1 transition-transform')}
+        </div>
+      </div>
+
+      <!-- 独立能力工具 -->
+      <section class="mb-xl">
+        <div class="flex items-center justify-between mb-lg">
+          <h2 class="font-headline-md text-headline-md flex items-center gap-sm">${icon('apps','text-primary')}独立能力工具</h2>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">不跑全流程，单点调一个能力 · 产物落工作空间可复用</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">${tools}</div>
+      </section>
+
+      <!-- 历史调整任务 -->
+      <section class="mb-xl">
+        <div class="flex items-center justify-between mb-lg">
+          <h2 class="font-headline-md text-headline-md flex items-center gap-sm">${icon('history','text-primary')}历史调整任务</h2>
+          <button class="flex items-center gap-xs text-on-surface-variant hover:text-primary font-body-sm text-body-sm transition-colors" onclick="goToScreen('workspace')">${icon('workspace_premium','text-[16px]')}任务工作空间</button>
+        </div>
+        <div class="space-y-sm">${tasks}</div>
+      </section>
+
+      <!-- 架构说明 + 设计文档入口 -->
+      <div class="grid grid-cols-3 gap-lg">
+        <div class="col-span-2 p-lg rounded-lg border border-outline-variant bg-surface-dim/40 flex items-start gap-md">
+          ${icon('hub','text-primary text-[20px] mt-1')}
+          <div class="font-body-sm text-body-sm text-on-surface-variant">
+            <b class="text-on-surface">${a.archTitle||'散点 workflow 架构'}</b>：${a.archDesc||'3 个独立工具既能脱离主流程单点调，也能被主流程串起来调用。任务工作空间让单点重跑不丢上下文。'}
+          </div>
+        </div>
+        <a href="${a.docsUrl||'docs.html'}" class="p-lg rounded-lg border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-all flex items-center gap-md group no-underline">
+          ${icon('description','text-primary text-[24px]')}
+          <div class="flex-1">
+            <div class="font-title-sm text-title-sm text-primary">设计文档</div>
+            <div class="text-[11px] text-on-surface-variant">${a.docsSub||'设计文档 + 具体能力需求'}</div>
+          </div>
+          ${icon('arrow_forward_ios','text-primary text-[16px] group-hover:translate-x-1 transition-transform')}
+        </a>
+      </div>
+    </div>
+  </main>`;
+}
+function bindAssistantHome() { /* 点击绑定已用 onclick 内联，此处预留 */ }
+
+/* =========================================================================
  *  工作台
  * ========================================================================= */
 function renderWorkspace() {
@@ -173,21 +286,35 @@ function renderWorkspace() {
 
 function renderLeftPanel() {
   const a = currentAssistant();
-  const tasks = a.taskList.map(t => `
+  const tasks = a.taskList.map(t => {
+    const tp = TASK_TYPES[t.type] || { label: t.type, color: '#9aa0ab' };
+    const sIcon = t.status==='进行中' ? `<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>`
+      : t.status==='待确认' ? `<span class="text-warning text-[14px] leading-none">?</span>`
+      : t.status==='已完成' ? `<span class="text-tertiary text-[14px] leading-none">✓</span>`
+      : `<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>`;
+    return `
     <div class="${t.current ? 'bg-surface-high border-l-2 border-primary' : 'hover:bg-surface-high'} ${t.dim ? 'opacity-60' : ''} p-md rounded-lg cursor-pointer transition-all">
-      <div class="font-title-sm text-title-sm mb-1 ${t.current ? 'text-on-surface' : 'text-on-surface-variant'}">${t.name}</div>
-      <div class="flex items-center justify-between">
-        <span class="text-[10px] px-1.5 py-0.5 bg-${t.statusColor}/15 text-${t.statusColor} rounded-sm font-semibold">${t.status}</span>
-        <span class="text-[10px] text-on-surface-variant">${t.time}</span>
+      <div class="flex items-center gap-sm mb-1">
+        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap flex-shrink-0" style="background:${tp.color}20;color:${tp.color}">${tp.label}</span>
+        <span class="font-title-sm text-title-sm ${t.current ? 'text-on-surface' : 'text-on-surface-variant'} truncate">${t.name}</span>
       </div>
-    </div>`).join('');
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] text-on-surface-variant truncate">${t.stage||t.status}</span>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <span class="flex items-center justify-center w-4 h-4">${sIcon}</span>
+          <span class="text-[10px] text-on-surface-variant">${t.time}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
   return `
   <aside class="w-[280px] bg-surface flex flex-col border-r border-outline-variant flex-shrink-0">
     <div class="p-lg border-b border-outline-variant">
       <div class="flex items-center justify-between mb-md">
         <h2 class="font-headline-md text-headline-md flex items-center gap-xs">${icon(a.icon, 'text-primary text-[20px]', a.fill)}${a.name}</h2>
       </div>
-      <button class="w-full flex items-center justify-center gap-xs py-2 border border-dashed border-outline-variant rounded-lg text-on-surface-variant hover:border-primary hover:text-primary transition-colors font-body-sm text-body-sm">${icon('add', 'text-[16px]')}新建任务</button>
+      <button class="w-full flex items-center justify-center gap-xs py-1 mb-sm text-on-surface-variant hover:text-primary transition-colors font-body-sm text-body-sm" onclick="goAssistantHome()">${icon('arrow_back', 'text-[16px]')}返回助手首页</button>
+      <button class="w-full flex items-center justify-center gap-xs py-2 border border-dashed border-outline-variant rounded-lg text-on-surface-variant hover:border-primary hover:text-primary transition-colors font-body-sm text-body-sm" onclick="goToScreen('${(a.home&&a.home.mainEntry&&a.home.mainEntry.screen)||'intent'}')">${icon('add', 'text-[16px]')}新建任务</button>
     </div>
     <div class="px-md py-md flex items-center justify-between">
       <span class="font-label-caps text-label-caps text-on-surface-variant">历史任务</span>
@@ -202,6 +329,7 @@ function renderLeftPanel() {
 }
 
 function renderStageBar(s) {
+  if (!s.stage) return '';
   const stages = currentAssistant().stages;
   const dots = stages.map((name, i) => {
     const n = i + 1;
@@ -383,6 +511,54 @@ function renderCard(type) {
         ${planCard('C','方案C · 削击飞时间',[['击飞时间','0.6s → 0.5s'],['预期胜率','-1.3%'],['对机制影响','有'],['对手感影响','连招变紧']],'改动机制，风险高，不推荐')}
       </div>`;
 
+    case 'planSource':
+      return cardShell('upload_file', '调整方案来源', '第一步·对清方案', `
+        <div class="p-lg space-y-md">
+          <div class="border-2 border-dashed border-outline-variant rounded-lg p-xl text-center hover:border-primary transition-colors cursor-pointer">
+            ${icon('cloud_upload','text-[32px] text-primary mb-sm')}
+            <div class="font-title-sm text-title-sm text-on-surface mb-xs">拖入方案 md，或点此选择</div>
+            <div class="text-[11px] text-on-surface-variant">支持 .md / .txt / 引用工作空间产物</div>
+          </div>
+          <div class="flex items-center gap-sm text-[11px] text-on-surface-variant">
+            ${icon('link','text-[14px]')}或引用工作空间已有产物：
+          </div>
+          <div class="space-y-sm">
+            <div class="flex items-center gap-md p-md bg-surface-dim/40 rounded-lg cursor-pointer hover:bg-surface-high">
+              ${icon('description','text-primary text-[18px]')}
+              <div class="flex-1 min-w-0">
+                <div class="font-body-sm text-body-sm text-on-surface truncate">小乔1技能调整方案.md</div>
+                <div class="text-[10px] text-on-surface-variant">今天 10:20 · 上传</div>
+              </div>
+              <span class="text-[10px] bg-tertiary/15 text-tertiary px-1.5 py-0.5 rounded">已选</span>
+            </div>
+            <div class="flex items-center gap-md p-md rounded-lg cursor-pointer hover:bg-surface-high">
+              ${icon('insights','text-on-surface-variant text-[18px]')}
+              <div class="flex-1 min-w-0">
+                <div class="font-body-sm text-body-sm text-on-surface-variant truncate">数据快照_小乔（工作空间产物）</div>
+                <div class="text-[10px] text-on-surface-variant">今天 09:10 · 数据拉取生成</div>
+              </div>
+            </div>
+          </div>
+        </div>`);
+
+    case 'planConfig':
+      return cardShell('tune', '配置内容确认', '第二步·对清配置', `
+        <div class="p-lg space-y-md">
+          <p class="text-body-sm text-body-sm text-on-surface-variant">AI 读方案，翻译成要改的文件与字段。确认配置范围：</p>
+          <table class="w-full text-body-sm">
+            <thead><tr class="text-on-surface-variant text-label-caps"><th class="text-left pb-sm">配置文件</th><th class="text-left pb-sm">字段</th><th class="text-left pb-sm">改动</th><th class="text-left pb-sm">白名单</th></tr></thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr><td class="py-sm">hero_xiaoqiao.xml</td><td>skill_1.base_damage</td><td class="text-primary">480→455</td><td><span class="text-tertiary text-[11px]">✓ 内</span></td></tr>
+              <tr><td class="py-sm">skill_desc.csv</td><td>skill_1.tip_value</td><td class="text-primary">480→455</td><td><span class="text-tertiary text-[11px]">✓ 内</span></td></tr>
+              <tr><td class="py-sm">skill_anim.xml</td><td>skill_1.duration</td><td class="text-on-surface-variant">不改</td><td><span class="text-on-surface-variant text-[11px]">—</span></td></tr>
+            </tbody>
+          </table>
+          <div class="flex items-center gap-sm p-md bg-tertiary/5 rounded-lg">
+            ${icon('verified','text-tertiary text-[18px]')}
+            <span class="text-body-sm text-body-sm text-on-surface">所有改动在可改字段白名单内，无越界</span>
+          </div>
+        </div>`);
+
     case 'diff':
       return cardShell('difference', '配置 Diff 预览', '分支 feature/xiaoqiao-balance', `
         <div class="p-lg overflow-x-auto">
@@ -445,6 +621,27 @@ function renderCard(type) {
           ${chRow('forum','舆情','偏正面（好评占比 68%）','good')}
           ${chRow('sports','百星团 · 大神团','手感无损，连招体验一致','good')}
           ${chRow('sports_esports','AI 对局 SL/RL','胜率 49.1%（回归中位）','good')}
+        </div>`);
+
+    case 'verdictSupport':
+      return cardShell('tune', '本工具支持', '能力范围 + 对话可调', `
+        <div class="p-lg space-y-md">
+          <div class="flex items-start gap-md">
+            ${icon('science','text-primary text-[20px] mt-1')}
+            <div><div class="font-label-md text-label-md text-on-surface">体验服数据</div><div class="text-[12px] text-on-surface-variant mt-1">可取体验服对局数据做上线前预判，不止正式服上线后</div></div>
+          </div>
+          <div class="flex items-start gap-md">
+            ${icon('analytics','text-primary text-[20px] mt-1')}
+            <div><div class="font-label-md text-label-md text-on-surface">多指标可取</div><div class="text-[12px] text-on-surface-variant mt-1">胜率 / Ban率 / Pick率 / 场均伤害 / 承伤 / KDA，按需勾选，不限于胜率</div></div>
+          </div>
+          <div class="flex items-start gap-md">
+            ${icon('forum','text-primary text-[20px] mt-1')}
+            <div><div class="font-label-md text-label-md text-on-surface">舆情收集</div><div class="text-[12px] text-on-surface-variant mt-1">接舆情工具拉正负反馈与热点，与数值一起汇总</div></div>
+          </div>
+          <div class="flex items-start gap-md">
+            ${icon('chat','text-primary text-[20px] mt-1')}
+            <div><div class="font-label-md text-label-md text-on-surface">对话调优</div><div class="text-[12px] text-on-surface-variant mt-1">指标口径、比对窗口、渠道权重、判断阈值，都可在下方对话里改，我重算</div></div>
+          </div>
         </div>`);
 
     /* ========== 皮肤管线卡片 ========== */
@@ -767,7 +964,8 @@ function clickAction(i) {
   const a = s.actions[i];
   if (a.require === 'plan' && !state.selectedPlan) { toast('请先选定一个候选方案'); return; }
   if (a.preMessages) a.preMessages.forEach((m, idx) => setTimeout(() => appendMessage(m), idx * 600));
-  if (a.reply) { a.reply.forEach((m, idx) => setTimeout(() => appendMessage(m), 400 + idx * 600)); return; }
+  if (a.reply) { a.reply.forEach((m, idx) => setTimeout(() => appendMessage(m), 400 + idx * 600)); if (!a.goHome && !a.finish) return; }
+  if (a.goHome) { setTimeout(() => goAssistantHome(), a.reply ? 1400 : 0); return; }
   if (a.finish) { setTimeout(() => { state.finished = true; render(); }, 1400); return; }
   if (a.next) setTimeout(() => goToScreen(a.next), 1500);
 }
@@ -808,8 +1006,9 @@ function enterAssistant(asstId) {
   state.selectedPlan = null;
   state.finished = false;
   state.fallbackIdx = 0;
-  goToScreen(ASSISTANTS[asstId].firstScreen);
+  goAssistantHome();
 }
+function goAssistantHome() { state.view = 'assistantHome'; state.finished = false; render(); }
 function goHub() { state.view = 'hub'; state.finished = false; render(); }
 
 function loadScreen(s) {
@@ -892,6 +1091,8 @@ if (__hash.includes(':')) {
   else render();
 } else if (__hash && ASSISTANTS.balance.screens.find(s => s.id === __hash)) {
   goToScreen(__hash);
+} else if (__hash && ASSISTANTS[__hash]) {
+  state.assistantId = __hash; goAssistantHome();
 } else {
   render();
 }
